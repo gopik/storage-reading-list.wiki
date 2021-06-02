@@ -34,11 +34,17 @@ Introduces interesting concepts like -
 
 ## Sinfonia
 [Sinfonia - A new paradigm for building scalable distributed systems](https://dl.acm.org/doi/10.1145/1629087.1629088)
+
 Introduces mini transactions as an abstractions for the application layer. Similar to Silo's optimistic concurrency control.
 
 Then uses this abstraction to build distributed apps like cluster file system and group communication service.
 
 ## Percolator
+[Large-scale Incremental Processing Using Distributed Transactions and Notifications](https://research.google/pubs/pub36726)
+
+Uses Bigtable as multi version key value store that provides row level transactions to implement multi table/multi row transactions
+with snapshot isolation. There are no other services like lock manager, scheduler, recovery manager etc. Everything is built into
+a client library. TiDB is based on this.
 
 ## Bw Trees
 ## Spanner
