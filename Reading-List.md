@@ -1,10 +1,12 @@
 # Papers List
 ## Atomicity
 A detailed introduction to what atomicity means. Covers A and I of ACID.
+
 https://ocw.mit.edu/resources/res-6-004-principles-of-computer-system-design-an-introduction-spring-2009/online-textbook/atomicity_open_5_0.pdf
 
 ## DB Schedulers for concurrency control
 Book chapters from Concurrency Control and Recovery in Database Systems - https://www.microsoft.com/en-us/research/people/philbe/book/
+
 All chapters on schedulers are for serializable schedules - they achieve Serializable isolation in ACID.
 To ensure durability, additional modifications are needed. The schedules need to be recoverable (if crashed in the middle of a transaction, we should be able to remove the affect of unfinished transactions). The undo shouldn't impact committed transactions, avoid cascaded aborts etc.
 
@@ -23,6 +25,7 @@ MV2PL typically keeps 2 versions of the data and uses 2PL to synchronize data ac
 
 ## Silo
 Implementation of transactions on main memory databases using optimistic concurrency control. Achieves durability using logging.
+
 Introduces interesting concepts like -
 * Optimistic concurrency control
 * Garbage collection using epochs (RCU)
