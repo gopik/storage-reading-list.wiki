@@ -54,5 +54,9 @@ smaller operations that can be implemented using CAS (compare and swap). Also in
 manner.
 
 ## RAFT
+[In Search of an Understandable Consensus Algorithm (Extended Version)](https://raft.github.io/raft.pdf)
+
+A consensus protocol with reference implementation. Covers all aspects of a practical replicated state machine (like latencies, replacing nodes in the system, checkpoints etc).
+
 ## ZooKeeper
 ## Spanner
