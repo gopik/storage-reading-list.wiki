@@ -59,4 +59,12 @@ manner.
 A consensus protocol with reference implementation. Covers all aspects of a practical replicated state machine (like latencies, replacing nodes in the system, checkpoints etc).
 
 ## ZooKeeper
+[ZooKeeper: Wait-free coordination for Internet-scale systems](https://www.usenix.org/legacy/event/atc10/tech/full_papers/Hunt.pdf)
+
+ZooKeeper is an implementation of a replicated state machine that uses a protocol similar to RAFT (called ZAB - zookeeper atomic broadcast).
+The interesting idea from this paper is the zookeeper API (and corresponding client implementation). The API is designed to extract out the
+replicated state machine aspects of many applications outside so that developers of the applications can focus on the core. For example, an app providing replicated/sharded/consistent store can use zookeeper to store the replica locations, replication status, leader for replica etc. Similarly in hot stand by application, the application can depend on distributed locking functionality provided by zookeeper. 
+
+Another cluster application can use zookeeper to distribute work among worker nodes. The basic idea is, anywhere we need an agreement among a set of nodes about some metadata, that can be kept in zookeeper. Remaining things can be built on top of it.
+
 ## Spanner
