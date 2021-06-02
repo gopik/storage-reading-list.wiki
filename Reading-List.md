@@ -33,7 +33,7 @@ Introduces interesting concepts like -
 * Garbage collection using epochs (RCU)
 
 ## Sinfonia
-[Sinfonia - A new paradigm for building scalable distributed systems] (https://dl.acm.org/doi/10.1145/1629087.1629088)
+[Sinfonia - A new paradigm for building scalable distributed systems](https://dl.acm.org/doi/10.1145/1629087.1629088)
 Introduces mini transactions as an abstractions for the application layer. Similar to Silo's optimistic concurrency control.
 
 Then uses this abstraction to build distributed apps like cluster file system and group communication service.
