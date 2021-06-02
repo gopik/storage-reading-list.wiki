@@ -47,6 +47,12 @@ with snapshot isolation. There are no other services like lock manager, schedule
 a client library. TiDB is based on this.
 
 ## Bw Trees
-## Spanner
+[The Bw-Tree: A B-tree for New Hardware Platforms](https://www.microsoft.com/en-us/research/publication/the-bw-tree-a-b-tree-for-new-hardware/)
+
+Implementation of B-Trees without using locks/latches. Splits multi step operations which would otherwise need a critical section into
+smaller operations that can be implemented using CAS (compare and swap). Also introduces the persistence of the B-Tree in log structured
+manner.
+
 ## RAFT
 ## ZooKeeper
+## Spanner
