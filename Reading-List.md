@@ -68,3 +68,20 @@ replicated state machine aspects of many applications outside so that developers
 Another cluster application can use zookeeper to distribute work among worker nodes. The basic idea is, anywhere we need an agreement among a set of nodes about some metadata, that can be kept in zookeeper. Remaining things can be built on top of it.
 
 ## Spanner
+[Spanner: Google's Globally-Distributed Database](https://research.google/pubs/pub39966/)
+
+Spanner solves many hard problems in one product -
+1. Strict serializability - many single node databases don't have serializability as default isolation - Strict serializability is a stronger version of serializability which also has linearizability.
+2. Distributed transactions - Most distributed KV stores provide single row atomicity, fewer provide single row transactions.
+3. Consistent replication - This is usually only done for metadata stores (like etcd, zookeeper etc)
+
+Spanner uses
+1. TrueTime (GPS and atomic clocks in the network) to provide external consistency (strict serializability).
+2. Paxos to replicate shards.
+3. 2 phase commit to provide cross shard transactions.
+4. Paxos for the coordinator to avoid 2PC blocking due to coordinator crashes.
+5. Multi Version concurrency control with an integrated scheduler so that read transactions are never blocked by update transactions.
+
+Apart from this spanner also provides interesting features like atomic schema updates, auto balancing of shards across nodes etc.
+
+
