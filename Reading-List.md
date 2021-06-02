@@ -24,16 +24,23 @@ based on timestamps or locking. MVTO (Multiversion timestamp ordering) uses time
 MV2PL typically keeps 2 versions of the data and uses 2PL to synchronize data access. 
 
 ## Silo
+[Speedy transactions in multicore databases](https://dl.acm.org/doi/10.1145/2517349.2522713)
+
 Implementation of transactions on main memory databases using optimistic concurrency control. Achieves durability using logging.
 
 Introduces interesting concepts like -
 * Optimistic concurrency control
 * Garbage collection using epochs (RCU)
 
+## Sinfonia
+[Sinfonia - A new paradigm for building scalable distributed systems] (https://dl.acm.org/doi/10.1145/1629087.1629088)
+Introduces mini transactions as an abstractions for the application layer. Similar to Silo's optimistic concurrency control.
 
-Bw Trees
-Sinfonia
-Percolator
-Spanner
-RAFT
-ZooKeeper
+Then uses this abstraction to build distributed apps like cluster file system and group communication service.
+
+## Percolator
+
+## Bw Trees
+## Spanner
+## RAFT
+## ZooKeeper
