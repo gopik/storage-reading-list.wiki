@@ -84,4 +84,11 @@ Spanner uses
 
 Apart from this spanner also provides interesting features like atomic schema updates, auto balancing of shards across nodes etc.
 
+# TBR
+* [LLAMA: A Cache/Storage Subsystem for Modern Hardware](http://www.vldb.org/pvldb/vol6/p877-levandoski.pdf)
+* [Making Snapshot Isolation Serializable](http://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/Papers/p492-fekete.pdf)
+* [Constant Time Recovery in Azure SQL Database](https://15721.courses.cs.cmu.edu/spring2020/papers/10-recovery/p2143-antonopoulos.pdf)
+* [ARIES protocol](https://web.stanford.edu/class/cs345d-01/rl/aries.pdf)
+* [Minuet: A Scalable Distributed Multiversion B-Tree](http://vldb.org/pvldb/vol5/p884_benjaminsowell_vldb2012.pdf)
+
 
