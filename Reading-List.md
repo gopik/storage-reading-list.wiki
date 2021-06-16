@@ -92,6 +92,11 @@ This post explains a redesign of prometheus persistence. The key idea is to spli
 
 For the last chunk, WAL is used to provide durability to the in memory data structures of the last mutable chunk.
 
+## Lightning Memory Mapped Database
+[MDB: A Memory-Mapped Database and Backend for OpenLDAP](http://www.lmdb.tech/media/20111010LDAPCon%20MDB.pdf)
+
+A B-tree based embedded database that doesn't need any memory for caching. It avoids multiple caches in traditional databases (shared buffers, page cache, fs cache etc) and only uses the mmap based files where the caching is managed by OS. This was only possible when the processor address space got bigger than the size of the databases. This provides serializable transactions (ACID compatible) that doesn't need data level locks. It maintains 2 versions of the db, has a single writer which executes update transactions and read only transactions don't block updates and updates don't block read only transactions. Extremely fast read performance.
+
 # TBR
 * [LLAMA: A Cache/Storage Subsystem for Modern Hardware](http://www.vldb.org/pvldb/vol6/p877-levandoski.pdf)
 * [Making Snapshot Isolation Serializable](http://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/Papers/p492-fekete.pdf)
