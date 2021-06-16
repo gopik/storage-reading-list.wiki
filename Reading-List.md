@@ -84,6 +84,14 @@ Spanner uses
 
 Apart from this spanner also provides interesting features like atomic schema updates, auto balancing of shards across nodes etc.
 
+## Design of a Timeseries database
+[Writing a Time Series Database from Scratch] (https://fabxc.org/tsdb/)
+This post explains a redesign of prometheus persistence. The key idea is to split the data along time dimension called chunks. In a time series store, only the most recent chunk is mutable and all older chunks are immutable. Each chunk is persisted as it's own "db" partition with it's own index. The disk based data structures used to store the chunks and the corresponding indices is amazing.
+
+[Index design] (https://github.com/prometheus-junkyard/tsdb/blob/master/docs/format/index.md)
+
+For the last chunk, WAL is used to provide durability to the in memory data structures of the last mutable chunk.
+
 # TBR
 * [LLAMA: A Cache/Storage Subsystem for Modern Hardware](http://www.vldb.org/pvldb/vol6/p877-levandoski.pdf)
 * [Making Snapshot Isolation Serializable](http://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/Papers/p492-fekete.pdf)
