@@ -97,6 +97,14 @@ For the last chunk, WAL is used to provide durability to the in memory data stru
 
 A B-tree based embedded database that doesn't need any memory for caching. It avoids multiple caches in traditional databases (shared buffers, page cache, fs cache etc) and only uses the mmap based files where the caching is managed by OS. This was only possible when the processor address space got bigger than the size of the databases. This provides serializable transactions (ACID compatible) that doesn't need data level locks. It maintains 2 versions of the db, has a single writer which executes update transactions and read only transactions don't block updates and updates don't block read only transactions. Extremely fast read performance.
 
+## Recovery for atomicity
+
+[Centralized Recovery](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/05/chapter6.pdf)
+
+If atomicity is analogous to exactly once, recovery is the analogous of uniqueness. If we implement exactly once by applying at least once and uniqueness criteria, we will allow more than once but ensure that and duplicates are dropped. Recovery is the equivalent of dropping the duplicates to ensure atomicity of the transaction. A transaction containing multiple steps has exactly one commit point in time (splitting all or none). Before commit point, transaction is considered to be not present at all (no effects should be visible), after commit point, all changes are visible. Recovery is the component that ensures this.
+
+
+
 # TBR
 * [LLAMA: A Cache/Storage Subsystem for Modern Hardware](http://www.vldb.org/pvldb/vol6/p877-levandoski.pdf)
 * [Making Snapshot Isolation Serializable](http://www.cse.iitb.ac.in/infolab/Data/Courses/CS632/Papers/p492-fekete.pdf)
