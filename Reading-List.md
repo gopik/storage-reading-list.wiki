@@ -115,6 +115,10 @@ Druid continuously ingests event stream and is able to provide real time analyti
 5. The data model is, there's a timestamp column, then there are set of dimension columns and there are metric columns. The timestamp column defines the rows that belong to same segment, dimension columns allow filtering and group by and metric columns are aggregated for given dimensions [either during rollup or during queries]
 6. This allows optimised indexing for dimension columns (like bitmap indexing that allows faster filtering).
 7. Data ingestion uses Kafka as a WAL. Latest data is handled in a real time segment that is mutable and continuously updated from Kafka. Only when the segment is persisted does druid update the offset in kafka. With this, historical immutable segments are made durable by storing multiple copies and real time durability is provided by kafka.
+8. Similarity with prometheus storage design
+   * Divided into time based segments of fixed time size.
+   * Each segment has it's own index
+   * Only most recent segment is mutable, there's a WAL for durability of recent events which are otherwise only kept in memory.
 
 
 # TBR
