@@ -103,6 +103,18 @@ A B-tree based embedded database that doesn't need any memory for caching. It av
 
 If atomicity is analogous to exactly once, recovery is the analogous of uniqueness. If we implement exactly once by applying at least once and uniqueness criteria, we will allow more than once but ensure that and duplicates are dropped. Recovery is the equivalent of dropping the duplicates to ensure atomicity of the transaction. A transaction containing multiple steps has exactly one commit point in time (splitting all or none). Before commit point, transaction is considered to be not present at all (no effects should be visible), after commit point, all changes are visible. Recovery is the component that ensures this.
 
+## Apache Druid - Scalable time series analytics system
+
+[Druid: A Real-time Analytical Data Store](http://static.druid.io/docs/druid.pdf)
+
+Druid continuously ingests event stream and is able to provide real time analytics. The interesting ideas related to storage
+1. The database only allows appends, it's chunked into time based segments. All segments except the last one are immutable.
+2. The segment (a collection of all events typically 4-5 million in a given time window) is a unit of query/storage.
+3. Each segment is a column based store and has its index built in. Hence each segment can be queried independently without looking at another data source.
+4. Query caching is done by storing results for (query, segment[immutable]). This query caching at segment level can be used by multiple queries that different in time range but remaining query is same.
+5. The data model is, there's a timestamp column, then there are set of dimension columns and there are metric columns. The timestamp column defines the rows that belong to same segment, dimension columns allow filtering and group by and metric columns are aggregated for given dimensions [either during rollup or during queries]
+6. This allows optimised indexing for dimension columns (like bitmap indexing that allows faster filtering).
+7. Data ingestion uses Kafka as a WAL. Latest data is handled in a real time segment that is mutable and continuously updated from Kafka. Only when the segment is persisted does druid update the offset in kafka. With this, historical immutable segments are made durable by storing multiple copies and real time durability is provided by kafka.
 
 
 # TBR
