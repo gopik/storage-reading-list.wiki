@@ -142,8 +142,14 @@ attempt to read from the database and update the cache. This lasts for the durat
 5. Cache pools - This introduces optimizing the cache for data types with different access patterns. 
    * There can be data which is used frequently and cache miss is inexpensive. It's ok for these to be removed from cache. - A small pool is allocated for this type of data.
    * There can be data which is used infrequently but cache miss is expensive. If this is put with items with data type above, they'll always be flushed from cache and cause expensive reads. - A large pool is allocated for this type of data.
-   * There can be data which are accessed a lot compared to others. These will take up the entire server capacity for reads. To handle this, the data must be replicated. - 
+   * There can be data which are accessed a lot compared to others. These will take up the entire server capacity for reads. To handle this, the data must be replicated. - Replicated pools are created for data
+     ** that are accessed in a big batch (increases network throughput for the node)
+     ** entire dataset fits in one or 2 memcache servers (otherwise splitting the dataset across many nodes reduces this issue). Splitting the smaller dataset would still require the same request rate if the keys typically accessed in a batch get split.
+     ** request rate is much higher than a single server can manage (hotspots).
    * The data can be high churn or low churn. High churn data can evict low churn data even when high churn data isn't being accessed as much. - These are put in different pools to avoid this interference. Also, high churn pool can be sized appropriately based on the cost of fetching the data on cache miss.
+
+6. Gutters - These are a small set of idle servers to be used as secondary caches if there are server failures while accessing the cache. This is different from rehashing the keys based on available servers. For example, if there's a single key access causing servers to fail under load, rehashing the key will cause failure in other servers (cascading failures). In case of gutters, these are idle servers that take up load of few failed servers and reduce the load on the backend db.
+
 
 
 # TBR
