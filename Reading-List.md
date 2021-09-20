@@ -120,6 +120,31 @@ Druid continuously ingests event stream and is able to provide real time analyti
    * Each segment has it's own index
    * Only most recent segment is mutable, there's a WAL for durability of recent events which are otherwise only kept in memory.
 
+## Memcached - Scaling Memcache at Facebook
+
+[Scaling Memcache at Facebook](https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf)
+
+How facebook scales the database systems by putting memcache systems in front of them. This reduces read load on the database servers
+but introduces new problems as the clients scale. This paper discusses interesting data access patterns that emerge with caching, the
+problems they cause and how was it addressed.
+
+1. Incast Congestion - With 100s of memcache servers with cached data distributed between them, all clients end up connecting to all the servers. A naive implementation would cause congestion and network errors. This is mitigated by smart clients that batch requests to reduce
+the number of individual connections from one client to a memcache server. There's a tradeoff between how long a client should wait to
+get a big enough batch size and the latency introduced by this scheme. Also this client reduces the latency by handling compression, serialization, error handling etc
+
+2. Stale values - With multiple concurrent reads and writes to value, it's possible to write a stale value in the cache (since requests can be handled out of order due to different reasons). To prevent this, a key is leased before making an update. When the key is deleted meanwhile, the lease token is invalidated and the write would fail preventing stale values in the cache.
+
+3. Thundering herd - If a key was deleted because of an update on the database, multiple cache clients will find it missing in the cache and
+attempt to read from the database and update the cache. This lasts for the duration of the time a read db and update cache takes. This can also be avoided by leases. If there's a lease on the key, only the client with the lease will attempt to read from db and update cache, others will wait.
+
+4. Stale sets - While a lease is taken on the key, the cache also maintains previous previously deleted values for some time. Some applications are ok with slightly out of date and can avoid going back to the db in such cases.
+
+5. Cache pools - This introduces optimizing the cache for data types with different access patterns. 
+   * There can be data which is used frequently and cache miss is inexpensive. It's ok for these to be removed from cache. - A small pool is allocated for this type of data.
+   * There can be data which is used infrequently but cache miss is expensive. If this is put with items with data type above, they'll always be flushed from cache and cause expensive reads. - A large pool is allocated for this type of data.
+   * There can be data which are accessed a lot compared to others. These will take up the entire server capacity for reads. To handle this, the data must be replicated. - 
+   * The data can be high churn or low churn. High churn data can evict low churn data even when high churn data isn't being accessed as much. - These are put in different pools to avoid this interference. Also, high churn pool can be sized appropriately based on the cost of fetching the data on cache miss.
+
 
 # TBR
 * [LLAMA: A Cache/Storage Subsystem for Modern Hardware](http://www.vldb.org/pvldb/vol6/p877-levandoski.pdf)
