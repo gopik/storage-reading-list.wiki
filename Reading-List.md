@@ -150,6 +150,28 @@ attempt to read from the database and update the cache. This lasts for the durat
 
 6. Gutters - These are a small set of idle servers to be used as secondary caches if there are server failures while accessing the cache. This is different from rehashing the keys based on available servers. For example, if there's a single key access causing servers to fail under load, rehashing the key will cause failure in other servers (cascading failures). In case of gutters, these are idle servers that take up load of few failed servers and reduce the load on the backend db.
 
+## Approximate Query Processing
+[Synopses for Massive Data: Samples, Histograms, Wavelets, Sketches](https://dsf.berkeley.edu/cs286/papers/synopses-fntdb2012.pdf)
+
+These methods proceed by computing a lossy, compact synopsis of the data, and then executing the query of interest against the synopsis rather than the entire dataset. This is also suitable for streaming analysis where while streaming the synopses are built and the analysis are done on the synopses.
+
+Synopsis - A lossy, compressed representation of the dataset.
+
+Family of synopses
+
+### Random Samples
+
+### Histogram
+Data is bucketed and the summary statistics are used to approximately reconstruct data in the buckets.
+
+### Wavelet
+Transform the data in wavelet domain by computing coefficients of wavelet basis functions. The coeffs are then thresholded to reduce the size of dataset that needs to be stored.
+
+### Sketches
+Linear sketches for example consider the data to be a numeric vector which is then multiplied by a fixed matrix. These are highly parallelizable. They can accomodate stream of transactions in which records are both added and deleted.
+
+### Sketches
+
 
 
 # TBR
