@@ -160,9 +160,13 @@ Synopsis - A lossy, compressed representation of the dataset.
 Family of synopses
 
 ### Random Samples
+Either tuples can be sampled or for persistent data, blocks can be sampled.
 
 ### Histogram
 Data is bucketed and the summary statistics are used to approximately reconstruct data in the buckets.
+The summary is either equi width where the domain is split into equal intervals and counts in each bucket is calcuated or equi depth (quantiles) where the domain is divided at intervals where the counts are equal.
+
+v-optimal histograms: Find histograms using dynamic programming, that minimize error subject to upper bound on histogram size. For dimensions more than 1, the cost of histogram increases exponentially (with the number of histograms).
 
 ### Wavelet
 Transform the data in wavelet domain by computing coefficients of wavelet basis functions. The coeffs are then thresholded to reduce the size of dataset that needs to be stored.
@@ -170,7 +174,6 @@ Transform the data in wavelet domain by computing coefficients of wavelet basis 
 ### Sketches
 Linear sketches for example consider the data to be a numeric vector which is then multiplied by a fixed matrix. These are highly parallelizable. They can accomodate stream of transactions in which records are both added and deleted.
 
-### Sketches
 
 
 
