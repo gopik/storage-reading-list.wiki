@@ -168,8 +168,14 @@ The summary is either equi width where the domain is split into equal intervals 
 
 v-optimal histograms: Find histograms using dynamic programming, that minimize error subject to upper bound on histogram size. For dimensions more than 1, the cost of histogram increases exponentially (with the number of histograms).
 
+Sample query: "compute total sales between July and September for adults from age 25 through 40" that can be answered approximately based on histograms.
+
 ### Wavelet
 Transform the data in wavelet domain by computing coefficients of wavelet basis functions. The coeffs are then thresholded to reduce the size of dataset that needs to be stored.
+
+Similar to histograms, where histograms store statistics from original data, wavelets store statistics from transformed domain (frequency domain for example). Widely discussed wavelet transform - HWT (Haar wavelet transform)
+
+Mostly used for range sums (?). Select/Project/Join on relational summaries can also be performed in this do
 
 ### Sketches
 Linear sketches for example consider the data to be a numeric vector which is then multiplied by a fixed matrix. These are highly parallelizable. They can accomodate stream of transactions in which records are both added and deleted.
