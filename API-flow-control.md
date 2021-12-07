@@ -48,5 +48,5 @@ rate is the rate at which requests enter the system and throughput is the rate a
 in flight requests is less than system concurrency. So in a way this is a property of the system where as request rate is external stimulus to the system.
 
 # Little's Law
-[Little's law](https://en.wikipedia.org/wiki/Little%27s_law) shows the relationship between system response time, throughput and concurrency. According to little's law:
+[Little's law](https://en.wikipedia.org/wiki/Little%27s_law#Finding_response_time) shows the relationship between system response time, throughput and concurrency. According to little's law:
 Inflight request count = Average Response Time * Average Throughput
