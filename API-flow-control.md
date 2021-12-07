@@ -49,4 +49,10 @@ in flight requests is less than system concurrency. So in a way this is a proper
 
 # Little's Law
 [Little's law](https://en.wikipedia.org/wiki/Little%27s_law#Finding_response_time) shows the relationship between system response time, throughput and concurrency. According to little's law:
-Inflight request count = Average Response Time * Average Throughput
+
+```math
+InflightRequestCount = AverageResponseTime * AverageThroughput
+```
+
+While the pending requests are less than maximum concurrency of the system, average response time is not impacted by request rate and throughput remains same as request rate. Once maximum concurrency is reached, throughput rate remains clamped and average response time increases as request rate increases.
+
