@@ -8,6 +8,19 @@ This functionality has different performance limits, like
 
 as well as variability in response like -
 
-1. index lag (item available for search after upload)
+1. Index lag (item available for search after upload)
 2. View lag (which depends on index for example)
 
+Ideally we want very high upload rate and low response times but there are limits to a system which limits these. Beyond these limits, many of these these things occur -
+
+1. Uploads start failing.
+2. Uploads time out.
+2. Lags increase to unacceptable ranges.
+
+Hence it's important to restrict the service usage within system limits. Usual approach is to limit it conservatively and when system usage approaches the limit, we increase the resources available to the system. The resources that define the system limits are usually following -
+
+1. Available network bandwidth (ingress/egress)
+2. Storage bandwidth
+3. CPU time
+4. RAM
+5. Other resources that limit concurrency (maximum number of active connections to db etc)
