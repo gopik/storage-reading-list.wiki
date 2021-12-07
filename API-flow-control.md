@@ -11,16 +11,22 @@ as well as variability in response like -
 1. Index lag (item available for search after upload)
 2. View lag (which depends on index for example)
 
+# System limits
+
 Ideally we want very high upload rate and low response times but there are limits to a system which limits these. Beyond these limits, many of these these things occur -
 
 1. Uploads start failing.
 2. Uploads time out.
 2. Lags increase to unacceptable ranges.
 
-Hence it's important to restrict the service usage within system limits. Usual approach is to limit it conservatively and when system usage approaches the limit, we increase the resources available to the system. The resources that define the system limits are usually following -
+Hence it's important to restrict the service usage within system limits. Usual approach is to limit it conservatively and when system usage approaches the limit, we increase the resources available to the system. The resources that define the system limits are usually following (and more) -
 
 1. Available network bandwidth (ingress/egress)
 2. Storage bandwidth
 3. CPU time
 4. RAM
 5. Other resources that limit concurrency (maximum number of active connections to db etc)
+
+## Bottlenecks
+
+Usually systems are bottlenecked by one of these resources and the system capacity is determined by the bottleneck resource. Increasing other resources would not improve resource capacity.
