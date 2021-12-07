@@ -29,4 +29,9 @@ Hence it's important to restrict the service usage within system limits. Usual a
 
 ## Bottlenecks
 
-Usually systems are bottlenecked by one of these resources and the system capacity is determined by the bottleneck resource. Increasing other resources would not improve resource capacity.
+Usually systems are bottlenecked by one of these resources and the system capacity is determined by the bottleneck resource. Increasing other resources would not improve system capacity if it's limited due to a bottleneck resource.
+
+# Managing system usage
+
+Since the system doesn't perform well when utilized near it's capacity limits, it's important to manage it's usage properly. First step is to understand
+the system capacity. 
