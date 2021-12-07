@@ -31,10 +31,22 @@ Hence it's important to restrict the service usage within system limits. Usual a
 
 Usually systems are bottlenecked by one of these resources and the system capacity is determined by the bottleneck resource. Increasing other resources would not improve system capacity if it's limited due to a bottleneck resource.
 
-# Managing system usage
+# System capacity parameters
 
 Since the system doesn't perform well when utilized near it's capacity limits, it's important to manage it's usage properly. First step is to understand
 the system capacity. This is defined as maximum load the system can take such that response time stays within some maximum limit. For example, if we consider the system response time as the index lag and limit it to be under 30s, then the capacity of the system would be maximum upload rate (in requests per second or megabytes per second) such that all uploads are indexed within 30s of they getting success response from the system.
 
 ## Rate limits
-This defines an API limit beyond which system becomes unresponsive. Then a usual approach is to keep the combined request rate across all clients within this limit.
+This defines an API limit beyond which system becomes unresponsive. Then a usual approach is to keep the combined request rate across all clients within this limit. To ensure fairness, rate limits could be capped per client (via auth token or api key etc) but that's secondary detail.
+
+## Concurrency limits
+An alternative approach is to define the system capacity in terms of maximum concurrent requests that can make progress. If there are requests in flight equal to maximum concurrency of the system and more requests arrive, they are enqueued and kept waiting until one of the inflight request finishes. This adds to the latency of the request. What this implies is, beyond the maximum concurrency, requests spend useless time waiting in queue.
+
+## Throughput
+A closely related metric to request rate is throughput. This is the rate of work finished in the system. This is not same as request rate though. Request
+rate is the rate at which requests enter the system and throughput is the rate at which requests finished. They are same as long as the number of
+in flight requests is less than system concurrency. So in a way this is a property of the system where as request rate is external stimulus to the system.
+
+# Little's Law
+[Little's law](https://en.wikipedia.org/wiki/Little%27s_law) shows the relationship between system response time, throughput and concurrency. According to little's law:
+Inflight request count = Average Response Time * Average Throughput
