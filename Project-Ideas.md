@@ -13,4 +13,9 @@ Datafusion is a an apache project that enables full sql querying on lot of sourc
 Build a task scheduler that is more intelligent than a queue. A useful task scheduler ensures atleast one semantics and ensures that at most one worker is executing the task. Enhance such scheduler that shares a worker pool across many queues and ensures fairness and efficiency.
 
 # Build a ACID compliant transactional store on top of AP storage systems (like cassandra/couchbase etc)
+
 Using an existing scalable database, build a separate transactional layer.
+
+# ceph file system on azure
+
+Ceph is a file system that is built on top of OSDs which are primarily an object store. Replace OSDs in ceph with existing cloud blob stores like azure or s3 and use it as a distributed file system in respective cloud.
