@@ -34,4 +34,7 @@ Usually systems are bottlenecked by one of these resources and the system capaci
 # Managing system usage
 
 Since the system doesn't perform well when utilized near it's capacity limits, it's important to manage it's usage properly. First step is to understand
-the system capacity. 
+the system capacity. This is defined as maximum load the system can take such that response time stays within some maximum limit. For example, if we consider the system response time as the index lag and limit it to be under 30s, then the capacity of the system would be maximum upload rate (in requests per second or megabytes per second) such that all uploads are indexed within 30s of they getting success response from the system.
+
+## Rate limits
+This defines an API limit beyond which system becomes unresponsive. Then a usual approach is to keep the combined request rate across all clients within this limit.
