@@ -58,6 +58,21 @@ While the pending requests are less than maximum concurrency of the system, aver
 
 # System Model
 
+This is how a simplified model of our system will look like. Basically it is represented by a queue where requests land, and a set of resources with count same as maximum concurrency of the system. Whenever a resource is free, it takes an item from the queue and occupies the resource for entire duration of the request. It doesn't matter if request is synchronous or asynchronous, but until system's response contains the effect of the request, this resource is assumed to be occupied.
+
+<img src="https://raw.githubusercontent.com/gopik/storage-reading-list/main/SystemModel.drawio.svg"/>
+
+This is explained in a much clearer way in the netflix [blog](https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581) on concurrency limiting. The way we would model our image upload system is, when an upload request comes, it's added to the queue. Some request is picked up from queue and a resource is occupied till the image uploaded by this request is visible in search or some gallery etc. Once it is indexed, the resource is released.
+
+Note it doesn't matter that upload api call itself will write the data somewhere and return a success code. But from the bigger system's perspective, it's still not complete.
+
+Now it's clear that the requests sitting in the queue are not useful. They add to the response time and are committed from the caller's perspective.
+The 2nd point is very important, say the request is in queue and system is busy. If the request now times out, the client doesn't know that it was
+never seen by the system and is safe to be retried. Instead, if this request waited in client's queue, the state of the request is clear. Hence it's
+important to avoid queued state (on the input side) where possible.
+
+# Adaptive Limiting
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
