@@ -71,8 +71,29 @@ The 2nd point is very important, say the request is in queue and system is busy.
 never seen by the system and is safe to be retried. Instead, if this request waited in client's queue, the state of the request is clear. Hence it's
 important to avoid queued state (on the input side) where possible.
 
-# Adaptive Limiting
+## Model utility
+This model is a very simplistic representation of a system. Specifically, this ignores the types of requests (some might be expensive, others cheap),
+system load etc. This model captures average behaviour of the system in steady state. This model is still very useful. 
+
+For example, this model helps us understand what would happen if queue size keeps increasing over time.
+Eventually more system resources will be spent in queue management instead of actually handling the request. 
+
+### Failure scenarios
+This scenario can easily happen in some failure scenarios. Let's say a downstream service is down and requests start timing out. Now the average latency of that api raises to timeout.
+Using little's law, we can estimate the average queue size in this case. If timeout is 10x the typical latency of a working system, average queue
+size will grow by 10x. This implies that other requests which shouldn't be impacted by this failure will get slower since they'll be behind in the queue.
+
+### Burst scenarios
+Let's say an api receives a burst of requests much higher than it can typically handle. All the remaining requests will get queued up and the queue size
+will be dependent on the burst duration. Let's consider the system throughput is 100 requests per second. We get a burst of 1000 requests per second for 1 minute. The queue size at the end of one minute would be 60000 - 6000 = 56000 requests. At the average rate of 100 requests per second, this queue will
+take 560 seconds to drain. Now assume the timeout for such request is 5 seconds. In 5 seconds only 500 requests would be handled and 55500 requests would
+end up timing out. This means, out of this 60000 requests 55500 will any way timeout (client doesn't care about the result and results in wasted work) and need to be responded to by the service. And for approximately 10 minutes the service remains unavailable. This could have been prevented if the calls were rejected upfront.
+
+
+# Request Limiting
+This is where request limiting comes into picture.
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
+* https://www.youtube.com/watch?v=LFyGWEJqU-c - How AIMD works.
