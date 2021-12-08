@@ -56,6 +56,8 @@ InflightRequestCount = AverageResponseTime * AverageThroughput
 
 While the pending requests are less than maximum concurrency of the system, average response time is not impacted by request rate and throughput remains same as request rate. Once maximum concurrency is reached, throughput rate remains clamped and average response time increases as request rate increases.
 
+# System Model
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
