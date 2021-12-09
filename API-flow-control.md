@@ -91,7 +91,25 @@ end up timing out. This means, out of this 60000 requests 55500 will any way tim
 
 
 # Request Limiting
-This is where request limiting comes into picture.
+
+Request limiting is done to avoid exceeding system capacity which would reduce the availability of the system. This is either done proactively where we know the system limits end ensure that it's operated well within it's limits. Another approach is where the limiting is done reactively when we can figure out that we are operating in a region near system capacity.
+
+## Proactive limiting
+
+In proactive limiting, for a given system, we compute the limits of the system. Then the access to the system is as long as these limits are satisfied.
+
+### Rate limits
+
+With rate limits, for each request we check if accepting this request would exceed a rate that is specified by average number of requests in a given time duration. If so, either the request is rejected, or buffered until some time is elapsed. This is a static configuration that is set either by proper load testing or by trial and error (where we have a configured request limit and adjust the resources until system can work under such limit). Usually rate limits are configured as granular as required, like per API rate limits or per client or per API/client combination.
+
+### Concurrency Limits
+
+With concurrency limits, we limit how many in progress requests are allowed in the system. If a request comes and in progress limit is reached, the request is either dropped or we wait until some time passes hoping some pending requests finish.
+
+
+This can be controlled proactively via monitoring the request rate and ensuring system request rate is within allowed range. Typical implementations would have configurations that specify request rates per client (or per client per api) and when the rate exceeds, either the request is rejected or buffered up to a certain size. This requires extensive testing of the system to come up with 
+
+An alternative approach is reactive where the system tracks responses and rejects requests 
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
