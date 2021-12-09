@@ -97,3 +97,4 @@ This is where request limiting comes into picture.
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
 * https://www.youtube.com/watch?v=LFyGWEJqU-c - How AIMD works.
+* https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/ - Amazon article on system behaviour on overload.
