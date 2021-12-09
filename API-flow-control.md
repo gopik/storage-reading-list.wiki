@@ -111,8 +111,17 @@ recovers.
 
 ***
 
-An alternative approach is reactive where the system tracks certain performance parameters and based on this, it might reject certain requests. This approach is nicely described in aws [loadshedding](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) article.
+An alternative approach is reactive where the system tracks certain performance parameters and based on this, it might reject certain requests. This approach is nicely described in **AWS** [loadshedding](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) article.
 
+# Adaptive Limiting
+
+This is an approach of request limiting that adapts the limits based on system response. We estimate the limits based on current system performance. For example rate limits can be adjust dynamically based on the latencies. Similarly concurrency limits can be decided based on current system performance parameters.
+
+In an adaptive system, we need to deal with following issues -
+
+1. **Error in adaptation** - Since we are estimating the limits based on observable parameters, there will be some estimation error.
+2. **Adaptation lag** -  We react to observed parameters, our adaptation impacts the system, which in turn causes further adaptation. This feedback loop takes time to stabilize.
+3. **Instability** - Since this is a [closed loop](https://en.wikipedia.org/wiki/Control_theory#Closed-loop_transfer_function) feedback system, incorrect adaptation might worsen the system performance.
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
