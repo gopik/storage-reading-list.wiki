@@ -104,12 +104,14 @@ With rate limits, for each request we check if accepting this request would exce
 
 ### Concurrency Limits
 
-With concurrency limits, we limit how many in progress requests are allowed in the system. If a request comes and in progress limit is reached, the request is either dropped or we wait until some time passes hoping some pending requests finish.
+With concurrency limits, we limit how many in progress requests are allowed in the system. If a request comes and in progress limit is reached, the request is either dropped or we wait until some time passes hoping some pending requests finish. These limits need to be identified by load testing or trial and error. 
 
+This method is more robust to changes to system performance compared to the rate limit approach. This provides for automatic back pressure by keeping pending request count limited. Whereas in case of rate limit, if system throughput reduces, the backlog of requests will keep increasing until system
+recovers.
 
-This can be controlled proactively via monitoring the request rate and ensuring system request rate is within allowed range. Typical implementations would have configurations that specify request rates per client (or per client per api) and when the rate exceeds, either the request is rejected or buffered up to a certain size. This requires extensive testing of the system to come up with 
+***
 
-An alternative approach is reactive where the system tracks responses and rejects requests 
+An alternative approach is reactive where the system tracks certain performance parameters and based on this, it might reject certain requests. This approach is nicely described in aws [loadshedding](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) article.
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
