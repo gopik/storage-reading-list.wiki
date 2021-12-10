@@ -135,6 +135,14 @@ The objective of adaptive limits is to optimize the system utilization and avoid
 
 With this another interesting problem appears, what happens when there are many clients to this system that are doing this adaptation. This needs another property of the adaptation - Fairness. The clients should be able to independently adapt using the algorithm and eventually end up using fair share of system resources also ensuring system utilization is maximized.
 
+This problem appears in other domains and has been solved. An equivalent problem has been solved in the TCP congestion control and congestion avoidance.
+In case of TCP flow control, the client is the tcp client, requests are packets and the system is the network of routers through which the packet flows.
+The capacity of the system is identified by the bottleneck link in the network. The objective of the flow control is to maximize the resource usage (bandwidth) without bringing system down (queue overflows). The observed parameters of the system are packet loss and rtt. When system is under heavy load, there'll be lot of packet loss and delays in packet delivery.
+
+From api flow control perspective, bandwidth maps to api resource consumption. This shows up in the response latency (note: this is not exactly equal to response latency). Hence bandwidth from TCP flow control maps to response latency instead of the rtt.
+
+## Model of the system parameters for adaptation
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
