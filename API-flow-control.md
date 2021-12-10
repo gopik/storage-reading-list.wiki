@@ -125,6 +125,15 @@ Adaptation Lag: In case of concurrency estimation lag, a fixed size queue builds
 
 Instability: This issue remains in both limits. This causes the estimate to oscillate around the true value and depend on the actual algorithms used for estimation.
 
+# Adaptive concurrency limits
+If we are able to estimate the concurrency limits of the system, we get the following advantages:
+1. No need to pre configure any hard coded limits.
+2. No need to revisit as the system evolves.
+3. Any transient changes in system parameters provide feedback to the callers.
+
+The objective of adaptive limits is to optimize the system utilization and avoid overloading where system performance worsens. This provides a mechanism of "backpressure" to the clients to change the request flow based on observed performance parameters. This means, the request flow can then be managed at the client itself and we get the benefit of requests waiting in client output queue instead of system input queue.
+
+With this another interesting problem appears, what happens when there are many clients to this system that are doing this adaptation. This needs another property of the adaptation - Fairness. The clients should be able to independently adapt using the algorithm and eventually end up using fair share of system resources also ensuring system utilization is maximized.
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
