@@ -94,10 +94,6 @@ end up timing out. This means, out of this 60000 requests 55500 will any way tim
 
 Request limiting is done to avoid exceeding system capacity which would reduce the availability of the system. This is either done proactively where we know the system limits end ensure that it's operated well within it's limits. Another approach is where the limiting is done reactively when we can figure out that we are operating in a region near system capacity.
 
-## Proactive limiting
-
-In proactive limiting, for a given system, we compute the limits of the system. Then the access to the system is as long as these limits are satisfied.
-
 ### Rate limits
 
 With rate limits, for each request we check if accepting this request would exceed a rate that is specified by average number of requests in a given time duration. If so, either the request is rejected, or buffered until some time is elapsed. This is a static configuration that is set either by proper load testing or by trial and error (where we have a configured request limit and adjust the resources until system can work under such limit). Usually rate limits are configured as granular as required, like per API rate limits or per client or per API/client combination.
@@ -109,19 +105,27 @@ With concurrency limits, we limit how many in progress requests are allowed in t
 This method is more robust to changes to system performance compared to the rate limit approach. This provides for automatic back pressure by keeping pending request count limited. Whereas in case of rate limit, if system throughput reduces, the backlog of requests will keep increasing until system
 recovers.
 
-***
-
-An alternative approach is reactive where the system tracks certain performance parameters and based on this, it might reject certain requests. This approach is nicely described in **AWS** [loadshedding](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) article.
-
 # Adaptive Limiting
 
 This is an approach of request limiting that adapts the limits based on system response. We estimate the limits based on current system performance. For example rate limits can be adjust dynamically based on the latencies. Similarly concurrency limits can be decided based on current system performance parameters.
+
+For example, as explained in **AWS** [loadshedding](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/) article, the system tracks certain performance parameters and based on this, it might reject certain requests.
 
 In an adaptive system, we need to deal with following issues -
 
 1. **Error in adaptation** - Since we are estimating the limits based on observable parameters, there will be some estimation error.
 2. **Adaptation lag** -  We react to observed parameters, our adaptation impacts the system, which in turn causes further adaptation. This feedback loop takes time to stabilize.
 3. **Instability** - Since this is a [closed loop](https://en.wikipedia.org/wiki/Control_theory#Closed-loop_transfer_function) feedback system, incorrect adaptation might worsen the system performance.
+
+Based on above issues, it's safer to limit concurrency compared to rate. Let's see why:
+
+Error in adaptation: Error in concurrency estimation results in additional requests getting queued up, but the queue size remains constant (bounded). In case of error in rate estimation, queue size keeps increasing at the rate of the difference in estimated rate and actual rate.
+
+Adaptation Lag: In case of concurrency estimation lag, a fixed size queue builds up during the adaptation. But once estimated, this queue gets consumed and brought to 0. In case of rate limit lag, any queue built during the lag remains as is even after we found the correct rate. To drain the queue, the rate must be compensated negatively.
+
+Instability: This issue remains in both limits. This causes the estimate to oscillate around the true value and depend on the actual algorithms used for estimation.
+
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
