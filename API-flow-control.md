@@ -182,9 +182,22 @@ The objective of the limiting algorithm is to ensure utilize system resources as
 The limiting algorithms are designed to work with wide ranges of system parameters but they may or may not work well in different ranges. Some algorithms
 may work well when the average observed latency is high and others might work well when it's low. Usually they result in not able efficiently utilizing system resources or resource split between clients is not very fair. The best algorithm for a particular situation needs simulation of system model and application of a particular algorithm for a given model parameter ranges.
 
-Here's are a few control system algorithms used in practice.
+Here's are a few control system algorithms used in practice. These algorithms discover the optimal rate or pending request count. Typically they have different states, for example in one state they might be probing the capacity of the system. They keep looking for feedback signals and correct their estimate of system capacity. 
 
 ### AIMD
+
+AIMD stands for **additive increase** and **multiplicative decrease". Increase/Decrease refers to the load put by the client on the system. The feedback signal is a boolean signal. If the signal is off, load is increased additively. Say the load refers to requests per second. While the feedback signal is off, every iteration increases the load by a fixed quantity. When the feedback signal is on, the requests per second will be reduced by a fixed proportion.
+
+Say additive quantity is 10 reqs per second, and multiplicative factor is 0.5. Here's how the client will react.
+
+1. No signal, 10 reqs per second.
+2. No signal, 20 reqs per second.
+3. No signal, 30 reqs per second.
+4. Load signal, 15 reqs per second.
+5. Load signal, 7.5 reqs per second.
+6. No load, 17.5 reqs per second.
+
+If different clients of the same system use the same additive quantity and same reduction factor, then those clients will converge to an equal resource usage. See [AIMD video](https://www.youtube.com/watch?v=LFyGWEJqU-c) for demonstration.
 
 
 # References
