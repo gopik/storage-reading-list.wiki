@@ -212,6 +212,14 @@ is much higher than no load latency, the requests are throttled proportional to 
 
 It most likely doesn't guarantee fairness between multiple clients. AIMD video claims that AIMD is only function that guarantees fairness, any other increase/decrease doesn't. This falls under MIMD (multiplicative increase multiplicative decrease).
 
+**Netflix** has this logic implemented as a library which is available here - https://github.com/Netflix/concurrency-limits. Gradient based limiting is one of the strategies available.
+
+**Envoy proxy** has concurrency limiting as part of proxy functionality. While netflix implementation is aimed at the providing this as client library, envoy proxy is implemented as server side filter. Envoy proxy implementation limits the total number of pending requests across all hosts in a cluster to a specific limit which is estimated adaptively.
+
+### Google's BBR
+
+Google's 
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
