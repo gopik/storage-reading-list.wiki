@@ -158,10 +158,10 @@ about system load and then we update the stimulus parameters.
 
 All these parameters are not independent. Here's how they are related:
 
-**P = Q + C** Number of inflight requests is sum of requests being handled by the system and requests waiting in queue.
-**C = R * T** Available concurrency is product of throughput and processing time.
-**L = W + T** Observed latency is sum of queue wait time and processing time.
-**W = Q/R** Average wait time in queue is requests in queue divided by rate of completion of requests.
+* **P = Q + C** Number of inflight requests is sum of requests being handled by the system and requests waiting in queue.
+* **C = R * T** Available concurrency is product of throughput and processing time.
+* **L = W + T** Observed latency is sum of queue wait time and processing time.
+* **W = Q/R** Average wait time in queue is requests in queue divided by rate of completion of requests.
 
 The direct feedback parameter is Q (number of requests in queue) which is not observable. But it impacts latency, so can be estimated by
 latency changes approximately. This can be indirectly controlled (approximately) by number of requests in flight.
