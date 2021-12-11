@@ -218,7 +218,30 @@ It most likely doesn't guarantee fairness between multiple clients. AIMD video c
 
 ### Google's BBR
 
-Google's 
+Google's BBR algorithm is a congestion avoidance algorithm that aims to probe the bandwidth and has outstanding packets that are just sufficient to fill the "pipe" (if we consider the network as a pipe of certain length which is defined by the smallest time a packet takes to reach destination) but not be queued anywhere. The idea is, network has a bottleneck link and that defines the maximum bandwidth of the the network. BBR algorithm tries to estimate following parameters -
+
+1. Bandwidth - How fat the pipe is.
+2. Round trip time - How long the pipe is.
+
+Once these 2 are computed, BBR aims to keep (Bw * Rtt) packets in flight. To estimate RTT, **Q** from the system parameters should be as small as possible. To estimate Bw (**C** from system parameters), the queue should be non empty (otherwise we haven't reached system limits). This means both can't be estimated at the same time. Hence BBR algorithm runs in different phases -
+
+1. Start Up phase - Quickly ramp up packet send rate to estimate the capacity of the network.
+2. Drain - During start up probe, we must have queued up additional packets.
+3. Bw Probe - A unit gain filter that probes by slightly increasing the packet rate (and compensates if currently running at max capacity)
+4. rtt probe - Probe the rtt once in a while (which requires inflight requests to be close to 0)
+
+Allow (Bw * rtt) packets in flight.
+
+This can be mapped to api flow control by mapping Bw to the to the cost of each request (**R*T**). rtt probe can be used to estimate the average processing time of each request.
+
+Why do we map Bw to **R*T** and not **R**? The reason is, **R** is really a packet rate and not data rate. So it favours large packets if all flows were given the same packet rate. **T** is proportional to packet size, hence Bw really maps to **R*T** and not just **R**.
+
+Is this flow control fair to multiple clients running the same algorithm? I am not very sure if it is fair or not. In network flows, BBR claims to be fair (at least the v2). This [article](https://www.sciencedirect.com/science/article/pii/S2405959520301296) might provide insights.
+
+# Conclusion
+We explored how to model a system and system capacity. We looked at different parameters that are important to understand the current load on the system.
+We looked at fixed and adaptive limits to keep system load under control. We also looked at how do we ensure fairness between independent client that are all trying to maximize the utilization of the system and some algorithms on how to actually do an adaptation.
+
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
