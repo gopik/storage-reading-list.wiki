@@ -207,6 +207,7 @@ In both these algorithms, the parameter that's controlled is pending requests in
 is much higher than no load latency, the requests are throttled proportional to the ratio of observed latency to no load latency. This also has a mechanism to keep probing for higher request rate if observed latency is close to no load latency.
 
 **gradient** = some function of (sample latency / exponentially weighted average of latencies)
+
 **pending request count** = Some factor * **gradient**
 
 It most likely doesn't guarantee fairness between multiple clients. AIMD video claims that AIMD is only function that guarantees fairness, any other increase/decrease doesn't. This falls under MIMD (multiplicative increase multiplicative decrease).
