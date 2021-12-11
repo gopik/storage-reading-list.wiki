@@ -176,6 +176,16 @@ same rate.
 
 To ensure fairness, the metric used is total resource usage being shared equally by all clients. Hence C (concurrency) which is proportional to the product of resource usage time (T) and throughout (R) should be assigned fairly to all clients.
 
+## Adaptive limiting control algorithms
+
+The objective of the limiting algorithm is to ensure utilize system resources as efficiently possible and use it fairly between different clients
+The limiting algorithms are designed to work with wide ranges of system parameters but they may or may not work well in different ranges. Some algorithms
+may work well when the average observed latency is high and others might work well when it's low. Usually they result in not able efficiently utilizing system resources or resource split between clients is not very fair. The best algorithm for a particular situation needs simulation of system model and application of a particular algorithm for a given model parameter ranges.
+
+Here's are a few control system algorithms used in practice.
+
+### AIMD
+
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
