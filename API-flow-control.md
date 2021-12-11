@@ -240,7 +240,7 @@ Is this flow control fair to multiple clients running the same algorithm? I am n
 
 # Conclusion
 We explored how to model a system and system capacity. We looked at different parameters that are important to understand the current load on the system.
-We looked at fixed and adaptive limits to keep system load under control. We also looked at how do we ensure fairness between independent client that are all trying to maximize the utilization of the system and some algorithms on how to actually do an adaptation.
+We looked at fixed and adaptive limits to keep system load under control. We also looked at how do we ensure fairness between independent clients that are all trying to maximize the utilization of the system and some algorithms on how to actually do an adaptation.
 
 
 # References
