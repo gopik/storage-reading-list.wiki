@@ -201,6 +201,16 @@ If different clients of the same system use the same additive quantity and same 
 
 Note: The request count is weighted by the cost of the request since all requests are not equal. This will be assumed where wherever request count (or rate) is mentioned.
 
+### Netflix/EnvoyProxy gradient concurrency limit algorithm
+
+In both these algorithms, the parameter that's controlled is pending requests in flight. The signal for system load is a function of latency. The idea is we estimate a **no load** latency of requests and assume this as true cost of processing without queuing (**T** described above). If the observed latency
+is much higher than no load latency, the requests are throttled proportional to the ratio of observed latency to no load latency. This also has a mechanism to keep probing for higher request rate if observed latency is close to no load latency.
+
+**gradient** = some function of (sample latency / exponentially weighted average of latencies)
+**pending request count** = Some factor * **gradient**
+
+It most likely doesn't guarantee fairness between multiple clients. AIMD video claims that AIMD is only function that guarantees fairness, any other increase/decrease doesn't. This falls under MIMD (multiplicative increase multiplicative decrease).
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
