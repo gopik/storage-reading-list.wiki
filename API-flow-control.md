@@ -186,19 +186,20 @@ Here's are a few control system algorithms used in practice. These algorithms di
 
 ### AIMD
 
-AIMD stands for **additive increase** and **multiplicative decrease". Increase/Decrease refers to the load put by the client on the system. The feedback signal is a boolean signal. If the signal is off, load is increased additively. Say the load refers to requests per second. While the feedback signal is off, every iteration increases the load by a fixed quantity. When the feedback signal is on, the requests per second will be reduced by a fixed proportion.
+AIMD stands for **additive increase** and **multiplicative decrease**. Increase/Decrease refers to the load put by the client on the system. The feedback signal is a boolean signal. If the signal is off, load is increased additively. Say the load refers to in flight requests. While the feedback signal is off, every iteration increases the load by a fixed quantity. When the feedback signal is on, the requests per second will be reduced by a fixed proportion.
 
-Say additive quantity is 10 reqs per second, and multiplicative factor is 0.5. Here's how the client will react.
+Say additive quantity is 10 reqs, and multiplicative factor is 0.5. Here's how the client will react.
 
-1. No signal, 10 reqs per second.
-2. No signal, 20 reqs per second.
-3. No signal, 30 reqs per second.
-4. Load signal, 15 reqs per second.
-5. Load signal, 7.5 reqs per second.
-6. No load, 17.5 reqs per second.
+1. No signal, 10 reqs in flight.
+2. No signal, 20 reqs.
+3. No signal, 30 reqs.
+4. Load signal, 15 reqs inflight. Don't send more requests until pending request comes down to 15.
+5. Load signal, 7.5 reqs.
+6. No load, 17.5 reqs.
 
 If different clients of the same system use the same additive quantity and same reduction factor, then those clients will converge to an equal resource usage. See [AIMD video](https://www.youtube.com/watch?v=LFyGWEJqU-c) for demonstration.
 
+Note: The request count is weighted by the cost of the request since all requests are not equal. This will be assumed where wherever request count (or rate) is mentioned.
 
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
