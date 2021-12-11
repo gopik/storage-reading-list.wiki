@@ -143,6 +143,40 @@ From api flow control perspective, bandwidth maps to api resource consumption. T
 
 ## Model of the system parameters for adaptation
 
+Let's consider various parameters of the model that'll help with adaptation. Some parameters are stimulus parameters and some are response.
+We can control stimulus parameters, some of the responses which may or may not be observable. The observed parameters will be used for the feedback
+about system load and then we update the stimulus parameters.
+
+1. Throughput (R) - Rate at which requests finish. We consider successful requests for this rate.
+2. Queue Length (Q) - Number of requests waiting in queue, can't be observed.
+3. Processing time (T) - Time taken to handle a request once it started processing (doesn't include queue wait time)
+4. In flight requests (P) - Number of requests that are pending response. This is observable and can be controlled.
+5. Request rate - The rate at which requests come to the system, this is observable and can be controlled, this impacts inflight requests.
+6. Queue wait time (W) - Time a request is waiting before it is taken up for processing.
+7. Available concurrency (C) - Maximum number of requests that can be processed. Can't be observed or controlled.
+8. Observed latency (L) - Complete time taken for a request to finish. This is observed parameter.
+
+All these parameters are not independent. Here's how they are related:
+
+**P = Q + C** Number of inflight requests is sum of requests being handled by the system and requests waiting in queue.
+**C = R * T** Available concurrency is product of throughput and processing time.
+**L = W + T** Observed latency is sum of queue wait time and processing time.
+**W = Q/R** Average wait time in queue is requests in queue divided by rate of completion of requests.
+
+The direct feedback parameter is Q (number of requests in queue) which is not observable. But it impacts latency, so can be estimated by
+latency changes approximately. This can be indirectly controlled (approximately) by number of requests in flight.
+
+### Fairness
+When system receives requests, according the model, they first enter the queue and handled in FIFO manner. At any given time t, if more than one
+request arrive, they are added to the queue in arbitrary order. Hence, if the resource is free, any request is equally likely to get it.
+
+This means, if different clients are sending requests at different rate, the clients are likely to get resources proportional to the request rate (assuming all requests are identical). If requests are not identical, they end up getting resources proportional to the both request rate and processing
+time of request rate. This means slower requests are more likely to occupy the resources compared to faster resources if they both are sent at the
+same rate.
+
+To ensure fairness, the metric used is total resource usage being shared equally by all clients. Hence C (concurrency) which is proportional to the product of resource usage time (T) and throughout (R) should be assigned fairly to all clients.
+
+
 # References
 * https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/adaptive_concurrency_filter
 * https://netflixtechblog.medium.com/performance-under-load-3e6fa9a60581
