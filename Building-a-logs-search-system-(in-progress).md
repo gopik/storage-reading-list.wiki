@@ -27,10 +27,17 @@ Unfortunately this is not possible, indexing when done as a batch operation can 
 Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
 free form text data that enables powerful queries.
 
-Lucene and parquet are not exactly comparable. Lucene enables interactive indexing, transactional index update, query parsing etc. Parquet is just a storage format optimizing certain access patterns. How to build the parquet file is outside the scope of parquet.
+Lucene and parquet are not exactly comparable. Lucene enables interactive indexing, transactional index update, query parsing etc. Parquet is just a storage format optimizing certain access patterns. How to build the parquet file is outside the scope of parquet. Also, lucene has extensive support to index text fields, whereas parquet is suitable for more structured documents. They are only similar to the scope that both are columnar storage formats meant for efficient retrieval.
+
 
 # Understanding log document structure
-We'll consider each log statement as a new document being created. These documents are then appended to some store. The key property of this document is the log message. But there are many auxiliary fields that are very useful, like the timestamp, current service, file name, line number, certain environment variables etc. Given log store is a
+We'll consider each log statement as a new document being created. These documents are then appended to some store. The key property of this document is the log message. But there are many auxiliary fields that are very useful, like the timestamp, current service, file name, line number, certain environment variables etc. Typically log store is an ever increasing document collection. So these additional fields help narrow down the documents where we should search.
+
+# Indexing
+Log store access has bias towards recent documents. Hence we can limit the storage to some recent past. Even with this log storage keeps increasing since the scale of the service might increase, new services come in etc. To control this, this store is typically sharded by various parameters and each shard is indexed independently. Say, if we allow a lag of X minutes, data is appended to a temporary location and every X minutes (or if enough log data is generated sooner), this data is converted to an index and written to log store. This keeps the index size limited although there may be many of them.
+
+# Querying
+The query system is aware of this sharding and is able to locate the set of indices to satisfy the given query. The query system shoul
 
 
 # References
