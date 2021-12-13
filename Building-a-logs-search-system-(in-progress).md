@@ -7,15 +7,26 @@ To avoid the disks getting filled up, log rotation is set which makes it easy to
 # Search
 Once we have the logs available, it is now possible to find the information needed. But this process is extremely slow. Without indexed logs, a large amount of time is spent in fetching the logs, grepping through them (potentially multiple times), writing scripts for further analysis etc. What we really need is a powerful analytics system which can answer structured queries from potentially unstructured data.
 
+# Logs storage
+
 Ideally we would index these either in a database or a search engine. But logs search use case is different from either of these solutions. Database is
-used for transactional operations where we make updates and make point queries. Usually transactional databases don't scale to analytic work loads. Search engine (and analytics databases) is used for complex queries where updates are not frequent. Logs workload is append only, so databases are not suitable. Search engine (ELK) or analytics db (bigquery) are more suitable for logs search. Their differences are mostly due to how they index the data.
+used for transactional operations where we make updates and make point queries. Usually transactional databases don't scale to analytic work loads. Search engine (and analytics databases) is used for complex queries where updates are not frequent.
+
+Logs workload is append only, so databases are not suitable. Search engine (ELK) or analytics db (bigquery) are more suitable for logs search. Their differences are mostly due to how they index the data.
+
+Analytics databases use columnar data store like parquet that is more suitable for structured data. The schema is similar to what we would put in a transactional database, but it's optimized for analysis across rows, typically scanning a large portion of data.
+
+One way logs usage is different from analytics db or a search engine is, read to write ratio is extremely small. Logs are written once, but used rarely. Probably while debugging and even in that case a tiny fraction of data is really ever looked at. But in case of analytics db, although fewer clients use them, there are large queries which routinely scan the whole data. Similarly for search engines typically have a large number of clients performing searches which read a large number of documents. In both cases read to write ratio is much higher than in debug logs scenario.
+
+
 
 # Lucene and Parquet
 Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
 free form text data that enables powerful queries.
+Lucene and parquet are not exactly comparable. Parquet is just a storage format optimizing certain access patterns. Like splitting the rows into row groups and writing each column together within a row group, computing statistics across all rows etc to navigate the data easily. Lucene library not only provides an efficient storage format, it also supports transactional index update, query parsing and complex query execution.
 
-Analytics databases use columnar data store like parquet that is more suitable for structured data. The schema is similar to what we would put in a transactional database, but it's optimized for 
-
+# Understanding log document structure
+We'll consider each log statement as a new document being created. These documents are then appended to some store. The key property of this document is the log message. But there are many auxiliary fields that are very useful, like the timestamp, current service, file name, line number, certain environment variables etc. Given log store is a
 
 
 # References
