@@ -36,6 +36,16 @@ Apart from this, there are other attributes we should use to partition the docum
 # Querying
 The querying subsystem needs to be pointed to a specific collection based on certain attributes. Once it's pointed, the query system will look at correct indices which are partitioned by timestamp. If we need data across different collections, they can be handled as individual queries to each collection and then the results can be merged by the client. For the rest of the post, we'll assume that document belonging to a specific collection and we will only consider that a single collection is present. Other collections can be considered as copies of the same system.
 
+Ideally the indexing system should require a constant memory for searches. This means we can't do any accumulate type operations that can't be done in constant memory. For example, we can't sort a large collection as part of search. Also, this memory requirement shouldn't grow over time. This means memory requirement can't be proportional to the data size. Memory requirement should be proportional to the concurrency required and not to the dataset size being searched. This implies, we will need to traverse on disk structures while searching which would be slow. But if the structures are optimized, the on disk access should be proportional to the result size.
+
+Hence the resource requirements for querying are -
+
+1. RAM (and cpu) - proportional to query concurrency
+2. Storage - proportional to data size
+3. Query time - proportional to the result size
+
+Note: Query time constraint would limit what kind of queries are possible in such system.
+
 # Index formats - Lucene and Parquet
 Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
 free form text data that enables powerful queries.
