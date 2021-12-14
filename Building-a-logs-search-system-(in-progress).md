@@ -44,4 +44,5 @@ Lucene and parquet are not exactly comparable. Lucene enables interactive indexi
 
 
 # References
-* https://dzone.com/articles/understanding-how-parquet - Parquet integration with other formats.
+* [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
+* [Parque integration with other formats](https://dzone.com/articles/understanding-how-parquet)
