@@ -23,21 +23,24 @@ Given the skewed read/write ratio, we need to ensure that cost of the writes are
 
 Unfortunately this is not possible, indexing when done as a batch operation can be done only after enough data has been collected. If done as an interactive operation, requires a service that mutates the index based on new writes.
 
-# Index formats - Lucene and Parquet
-Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
-free form text data that enables powerful queries.
-
-Lucene and parquet are not exactly comparable. Lucene enables interactive indexing, transactional index update, query parsing etc. Parquet is just a storage format optimizing certain access patterns. How to build the parquet file is outside the scope of parquet. Also, lucene has extensive support to index text fields, whereas parquet is suitable for more structured documents. They are only similar to the scope that both are columnar storage formats meant for efficient retrieval.
-
-
 # Understanding log document structure
 We'll consider each log statement as a new document being created. These documents are then appended to some store. The key property of this document is the log message. But there are many auxiliary fields that are very useful, like the timestamp, current service, file name, line number, certain environment variables etc. Typically log store is an ever increasing document collection. So these additional fields help narrow down the documents where we should search.
 
 # Indexing
 Log store access has bias towards recent documents. Hence we can limit the storage to some recent past. Even with this log storage keeps increasing since the scale of the service might increase, new services come in etc. To control this, this store is typically sharded by various parameters and each shard is indexed independently. Say, if we allow a lag of X minutes, data is appended to a temporary location and every X minutes (or if enough log data is generated sooner), this data is converted to an index and written to log store. This keeps the index size limited although there may be many of them.
 
+We'll partition the indices by timestamp. No index spanning data for more than 1 hour. But for a given hour, there may be many indices.
+
+Apart from this, there are other attributes we should use to partition the documents. For example we don't want different team's search results being polluted with each other's document. There might be separation due to security domains etc. All these are independent collections. But within each collection the data is partitioned by timestamp.
+
 # Querying
-The query system is aware of this sharding and is able to locate the set of indices to satisfy the given query. The query system shoul
+The querying subsystem needs to be pointed to a specific collection based on certain attributes. Once it's pointed, the query system will look at correct indices which are partitioned by timestamp. If we need data across different collections, they can be handled as individual queries to each collection and then the results can be merged by the client. For the rest of the post, we'll assume that document belonging to a specific collection and we will only consider that a single collection is present. Other collections can be considered as copies of the same system.
+
+# Index formats - Lucene and Parquet
+Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
+free form text data that enables powerful queries.
+
+Lucene and parquet are not exactly comparable. Lucene enables interactive indexing, transactional index update, query parsing etc. Parquet is just a storage format optimizing certain access patterns. How to build the parquet file is outside the scope of parquet. Also, lucene has extensive support to index text fields, whereas parquet is suitable for more structured documents. They are only similar to the scope that both are columnar storage formats meant for efficient retrieval.
 
 
 # References
