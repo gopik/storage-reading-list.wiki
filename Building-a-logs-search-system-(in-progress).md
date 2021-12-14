@@ -44,9 +44,14 @@ Hence the resource requirements for querying are -
 2. Storage - proportional to data size
 3. Query time - proportional to the result size
 
-Note: Query time constraint would limit what kind of queries are possible in such system.
+Note: Query time constraint would limit what kind of queries are possible in such system. Also, it's not possible to achieve query time proportional to the result size for arbitrary data size. The idea is, the growth in query time should increase slowly as compared to data increase. For example, 10% increase in query time when data size doubles is still useful when compared to 100% increase. Like in a B-Tree based index, query time is proportional to the height of the tree. Doubling the size increases the height by at most 1 level.
 
-# Index formats - Lucene and Parquet
+# Index formats
+We need index formats which are disk based to keep RAM requirements constant. The index should be hierarchical so that within few IOs, we find the results. We will explore 2 index formats for this purpose - Lucene and Parque.
+
+## Lucene
+
+## Parquet
 Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
 free form text data that enables powerful queries.
 
