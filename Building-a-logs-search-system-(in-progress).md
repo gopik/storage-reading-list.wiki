@@ -50,6 +50,7 @@ Note: Query time constraint would limit what kind of queries are possible in suc
 We need index formats which are disk based to keep RAM requirements constant. The index should be hierarchical so that within few IOs, we find the results. We will explore 2 index formats for this purpose - Lucene and Parque.
 
 ## Lucene
+50MB json took 5s to index and index size is 3MB.
 
 ## Parquet
 Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
@@ -61,3 +62,4 @@ Lucene and parquet are not exactly comparable. Lucene enables interactive indexi
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
 * [Parque integration with other formats](https://dzone.com/articles/understanding-how-parquet)
+* [Full text indexing library - rust](https://github.com/quickwit-inc/tantivy)
