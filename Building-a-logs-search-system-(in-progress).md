@@ -83,7 +83,13 @@ The key difference is, although parquet stores data in columns, it's retrieval i
 
 But in lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, lucene needs an id for the row. Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
 
-The lucene index has enough information to fetch the required documents quickly, the disadvantage is, this requires lot more memory. This means, larger the index or larger the number of indices managed by lucene, the memory requirements will be large. 
+The on disk serialization of the index is [optimized](https://github.com/quickwit-inc/tantivy/blob/main/ARCHITECTURE.md#general-information-about-these-data-structures) such that reading doesn't need to be deserialized in another format for search. This implies low memory usage (only the memory required for file buffer cache)
+
+## Index organization
+
+Since logs are continuously generated append only data, the indices are best organized by sharding them by time such that immutable indices are generated in batch. This also means that we don't need to maintain any service for index generation, some batch job runs regularly and creates the indices. Given the batch nature of index generation, this introduces a lag in the data being generated and this data being available in the search results. This batch job can produce the indices in an object store (like aws s3 or gcp cloud storage) which reduces storage related maintenance of the index pipeline.
+
+This introduces a challenge for querying service. The querying service is completely stateless and has to figure out which indices are available and how to select the indices based on the query. For example, if the indices are partitioned by hour of the day, and a query searches for a range of time which overlaps with multiple hours, the querying system will first resolve the correct indices and use the remaining part of the query against appropriate indices and then merge the results.
 
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
