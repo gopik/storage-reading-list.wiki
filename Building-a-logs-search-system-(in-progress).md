@@ -47,20 +47,16 @@ Hence the resource requirements for querying are -
 Note: Query time constraint would limit what kind of queries are possible in such system. Also, it's not possible to achieve query time proportional to the result size for arbitrary data size. The idea is, the growth in query time should increase slowly as compared to data increase. For example, 10% increase in query time when data size doubles is still useful when compared to 100% increase. Like in a B-Tree based index, query time is proportional to the height of the tree. Doubling the size increases the height by at most 1 level.
 
 # Index formats
-We need index formats which are disk based to keep RAM requirements constant. The index should be hierarchical so that within few IOs, we find the results. We will explore 2 index formats for this purpose - Lucene and Parque.
+We need index formats which are disk based to keep RAM requirements constant. The index should be hierarchical so that within few IOs, we find the results. We will explore 2 index formats for this purpose - Lucene and Parquet.
 
-## Lucene
-Indexing speed: 50MB json took 5s to index and index size is 3MB - single threaded - TBD: run using all cores.
-### Data Format
-* 5GB data split over 100 files (approx 50MB each)
-* 273MB gzipped (each file gzipped individually)
+Lucene is a full text index format which is an advanced data structure that has been heavily optimized over time. It stores the data in a format that is both compressed and fast to search. The record (or the log structure) is split into individual fields and for each field, every value is mapped to a list of documents it's contained in. It supports numeric fields search like find documents where this field is less than certain value, support text fields where each word in the text field is mapped to a list of documents. This is all that we need for selective queries, where we want to find all log lines that occurred during certain time range and contain certain terms. It supports aggregate queries as well, like top 10 over specific fields or count or sum of certain fields etc. It also supports faceting results by all values of certain field, like count the number of log lines containing specific field by hour. Lucene querying is very powerful and its index format is designed to support these queries.
 
-### Tantivy index size
-* 1.5GB
+Parquet takes a different approach where it is not explicitly designed to power any specific type of system. It's a generic storage format to store values by column. It's strength lies in support for complicated document schemas and still storing them extremely efficiently.
 
-## Parquet
-Search engines typically have a lucene type index which is a columnar index supporting various data types. This has very strong support for indexing
-free form text data that enables powerful queries.
+### Metrics
+Raw data size - 6M logs, 4.5 GB (123 MB gzipped)
+Parquet size - 52 MB gzipped
+Lucene(Tantivy) index size (inverted index + docs) - 1.5 GB
 
 Lucene and parquet are not exactly comparable. Lucene enables interactive indexing, transactional index update, query parsing etc. Parquet is just a storage format optimizing certain access patterns. How to build the parquet file is outside the scope of parquet. Also, lucene has extensive support to index text fields, whereas parquet is suitable for more structured documents. They are only similar to the scope that both are columnar storage formats meant for efficient retrieval.
 
