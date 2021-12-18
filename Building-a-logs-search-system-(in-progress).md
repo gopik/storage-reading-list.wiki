@@ -66,6 +66,22 @@ Parquet takes a different approach where it is not explicitly designed to power 
 
 Here's a brief comparison between parquet and lucene index creation. Parquet is fast compared to lucene since it doesn't have to manage complex data structures, their serialization etc. Also, it's very small (even smaller than gzipped input!) due to more efficient compression when data is stored in columnar fashion. Lucene has still very good indexing speed considering the amount of work it has to do. Of 1.5GB, the actual raw documents storage takes 1 GB. 500 MB is for index structures that allow quick lookup for arbitrary queries. Raw documents are stored compressed, but they are designed for random lookup of specific document, hence the compression is done for smaller blocks which is inefficient.
 
+### Querying
+
+#### Parquet
+Parquet has a compact representation for the data statistics which is independent of the data size. It stores per row group statistics for each column. For structured data, like strings, numbers, timestamps etc, this allows for easy filtering if the columns are sorted properly. For example, consider set of columns like timestamp, a category of operation, a keyword, if columns are sorted in this order, queries that specify filters in all these 3 columns will be able to quickly narrow down a row group to be read. For example, if only a keyword column is specified, it will probably require a scan of all row groups.
+
+This means, it's very easy to support a system that manages a large number of indices since almost no data needs to be loaded to allow query over an index. But the indices are effective for only a narrow set of queries, the column sort order must be chosen carefully that optimizes a large fraction of queries. Others will need full scan which is still better than row oriented storage because of efficient storage and retrieval.
+
+Also, column statistics don't help with full text search. For example, we can't match rows where a multi line field contains a specific word. This is limited to primitive types only.
+
+#### Lucene
+
+Lucene index is optimized for querying. It separates the core index and raw documents, hence for resolving the documents for a given query, we don't need to load lot of data. The index allows efficient retrieval for all kinds of queries where parquet would need full scans for certain queries. 
+
+The key difference is, although parquet stores data in columns, it's retrieval is still like a row. This implies that all columns are iterated together to output a single row. To achieve this, the smallest unit of retrieval is a subset of columns from a row group. 
+
+But in lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, lucene needs an id for the row. Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
 
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
