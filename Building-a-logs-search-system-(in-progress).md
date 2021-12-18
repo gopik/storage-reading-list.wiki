@@ -94,6 +94,8 @@ This introduces a challenge for querying service. The querying service is comple
 # Query system design
 The querying system doesn't have access to the indices in it's local file system. To avoid copying over the large files for each query, it needs to load relevant sections from the object store. This will be much slower compared to local file system reads and much slower than loading the entire data in memory. For this design, it's not feasible to load the indices in memory since the number of indices will be large and keep growing over time. This should be solved by building multi layer cache, the slowest layer is the object store. The data that's fetched from object store must be cached in local disk for some time and the actively used part should be in memory. Given this is an immutable data, the cache management is much easier, compared to say in the system where indices could be updated.
 
+<img src="https://raw.githubusercontent.com/gopik/storage-reading-list/main/QueryNode.drawio.svg"/>
+
 This is how indices are managed in the [historical nodes in druid](https://druid.apache.org/docs/0.13.0-incubating/design/historical.html). These nodes manage queries from old data that have been shipped to object stores.
 
 # References
