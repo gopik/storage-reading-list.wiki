@@ -83,6 +83,8 @@ The key difference is, although parquet stores data in columns, it's retrieval i
 
 But in lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, lucene needs an id for the row. Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
 
+The lucene index has enough information to fetch the required documents quickly, the disadvantage is, this requires lot more memory. This means, larger the index or larger the number of indices managed by lucene, the memory requirements will be large. 
+
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
 * [Parque integration with other formats](https://dzone.com/articles/understanding-how-parquet)
