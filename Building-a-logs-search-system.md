@@ -92,11 +92,29 @@ Since logs are continuously generated append only data, the indices are best org
 This introduces a challenge for querying service. The querying service is completely stateless and has to figure out which indices are available and how to select the indices based on the query. For example, if the indices are partitioned by hour of the day, and a query searches for a range of time which overlaps with multiple hours, the querying system will first resolve the correct indices and use the remaining part of the query against appropriate indices and then merge the results.
 
 # Query system design
+For query processing, lucene is a clear winner since the index is designed to support powerful queries and it comes with built in query parser. For parquet, we need an additional query processing layer that would convert queries into optimized access into parquet data. Parquet in turn has very efficient storage for raw documents. Hence it would make sense to use lucene for indexing and use parquet as a raw document store. In either case we need a way for query node to efficiently access the index data.
+
 The querying system doesn't have access to the indices in it's local file system. To avoid copying over the large files for each query, it needs to load relevant sections from the object store. This will be much slower compared to local file system reads and much slower than loading the entire data in memory. For this design, it's not feasible to load the indices in memory since the number of indices will be large and keep growing over time. This should be solved by building multi layer cache, the slowest layer is the object store. The data that's fetched from object store must be cached in local disk for some time and the actively used part should be in memory. Given this is an immutable data, the cache management is much easier, compared to say in the system where indices could be updated.
 
 <img src="https://raw.githubusercontent.com/gopik/storage-reading-list/main/QueryNode.drawio.svg"/>
 
 This is how indices are managed in the [historical nodes in druid](https://druid.apache.org/docs/0.13.0-incubating/design/historical.html). These nodes manage queries from old data that have been shipped to object stores.
+
+## Scaling
+Scaling this is little complex. We want to utilize the local disk caching, so we would like to route queries hitting same indices to the same node. But at the same time would like to avoid hot spotting and if an index is hit too many times, we want multiple nodes to serve queries for this index.
+
+In the simplest case, we can assume that all indices are equally useful. In this case, if we have say N nodes, an index is mapped to some 3 nodes from this set. Queries for this index is sent randomly to one of the these 3 nodes. We can also, assume that older data is less useful than new data, hence recent index is mapped to multiple nodes but historical index is mapped to only one of these. A good design would distribute the load dynamically based on the load on the node while utilizing the local cache available at a given node as much as possible.
+
+## Local filesystem as a cache
+We need a transparent cache (transparent meaning it's not tied to specific way the index is used) that optimizes the index reads since we want to design for the case where the queries coming in to the system are not related to each other. So we can't load index once and serve many queries at the same time. These queries will most likely need reads from the object store, but we want to avoid reading from the object store again and again as part of the same query. If the file were stored locally, file system buffer cache would handle this case.
+
+The cache layer will fetch specific byte regions are request by query service by reading a local file if the data was already cached. Otherwise it'll fetch from blob store in multiples of 1 MB (or some reasonable large size, say 256 KB). If 1 KB of data is requested, it'll fetch 1 MB of data, store it in a local file such that offset 0 in local file maps to the offset of the request data. Then return 1 KB of data from this file.
+
+The local files will be managed as an LRU cache and can be garbage collected if not been accessed for long. Every read from file would update the access time, so this garbage collection can be handled outside of this caching based on access time.
+
+# Conclusion
+We explored log search as a sub problem of generic text search and considered how this impacts different design choices. We also learnt about different indexing formats (parquet and lucene) and their tradeoffs. Lucene is well suited for querying since it allows accessing documents using any of the indexed field. But with large collection of indices, the query system needs to be designed carefully.
+
 
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
