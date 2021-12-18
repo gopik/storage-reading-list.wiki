@@ -91,6 +91,10 @@ Since logs are continuously generated append only data, the indices are best org
 
 This introduces a challenge for querying service. The querying service is completely stateless and has to figure out which indices are available and how to select the indices based on the query. For example, if the indices are partitioned by hour of the day, and a query searches for a range of time which overlaps with multiple hours, the querying system will first resolve the correct indices and use the remaining part of the query against appropriate indices and then merge the results.
 
+Also, the querying system doesn't have access to the indices in it's local file system. To avoid copying over the large files for each query, it needs to load relevant sections from the object store. This will be much slower compared to local file system reads and much slower than loading the entire data in memory. For this design, it's not feasible to load the indices in memory since the number of indices will be large and keep growing over time. This should be solved by building multi layer cache, the slowest layer is the object store. The data that's fetched from object store must be cached in local disk for some time and the actively used part should be in memory. Given this is an immutable data, the cache management is much easier, compared to say in the system where indices could be updated.
+
+This is how indices are managed in the history nodes in druid. These nodes manage queries from old data that have been shipped to object stores.
+
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
 * [Parque integration with other formats](https://dzone.com/articles/understanding-how-parquet)
