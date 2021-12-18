@@ -55,14 +55,16 @@ Lucene is a full text index format which is an advanced data structure that has 
 ## Parquet
 Parquet takes a different approach where it is not explicitly designed to power any specific type of system. It's a generic storage format to store values by column. It's strength lies in support for complicated document schemas and still storing them extremely efficiently. Columnar storage is very efficient for storage (can compress much better compared to row oriented storage) and is very efficient in full scans of the data when only specific columns need to be retrieved. But it's tricky to store nested object structures in columnar format. Parquet solves this problem where it's able to store objects have fields that are lists of other objects. It organizes the data into row groups, and each row group, columns are stored together. For each such group, there's metadata that describes the data blob like column statistics, size etc. It allows storing custom metadata for these groups. This enables other systems to optimize their data access. For example, if data is sorted by columns, the scanning code can skip entire row groups and only read the specific row groups that has data range that intersect with the range of interest. Similarly, if a table with large number of columns doesn't impact queries if only a subset is being retrieved. Apart from this, parquet is not optimized for any specific retrieval pattern.
 
-## Index creation comparison
+## Index comparison
+
+### Size
 [SSD, 4 core, 32G]
 
-**Raw data size** - 6M log lines, 4.5 GB (123 MB gzipped)
+* **Raw data size** - 6M log lines, 4.5 GB (123 MB gzipped)
+* **Parquet size** - 52 MB, Took 1 minute (naive single threaded)
+* **Lucene (tantivy index size)** - 1.5 GB, Took 3 minutes (naive impl on single host)
 
-**Parquet size** - 52 MB, Took 1 minute (naive single threaded)
-
-**Lucene (tantivy index size)** - 1.5 GB, Took 3 minutes (naive impl on single host)
+Here's a brief comparison between parquet and lucene index creation. Parquet is fast compared to lucene since it doesn't have to manage complex data structures, their serialization etc. Also, it's very small (even smaller than gzipped input!) due to more efficient compression when data is stored in columnar fashion. Lucene has still very good indexing speed considering the amount of work it has to do. Of 1.5GB, the actual raw documents storage takes 1 GB. 500 MB is for index structures that allow quick lookup for arbitrary queries. Raw documents are stored compressed, but they are designed for random lookup of specific document, hence the compression is done for smaller blocks which is inefficient.
 
 
 # References
