@@ -59,8 +59,11 @@ Parquet takes a different approach where it is not explicitly designed to power 
 [SSD, 4 core, 32G]
 
 **Raw data size** - 6M log lines, 4.5 GB (123 MB gzipped)
+
 **Parquet size** - 52 MB, Took 1 minute (naive single threaded)
+
 **Lucene (tantivy index size)** - 1.5 GB, Took 3 minutes (naive impl on single host)
+
 
 # References
 * [Lucene index file format](https://lucene.apache.org/core/9_0_0/core/org/apache/lucene/codecs/lucene90/package-summary.html#package.description)
