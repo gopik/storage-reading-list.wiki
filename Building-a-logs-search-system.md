@@ -50,11 +50,26 @@ We need index formats which are disk based to keep RAM requirements constant. Th
 ## Lucene
 Lucene is a full text index format which is an advanced data structure that has been heavily optimized over time. It stores the data in a format that is both compressed and fast to search. The record (or the log structure) is split into individual fields and for each field, every value is mapped to a list of documents it's contained in. It supports numeric fields search like find documents where this field is less than certain value, support text fields where each word in the text field is mapped to a list of documents. This is all that we need for selective queries, where we want to find all log lines that occurred during certain time range and contain certain terms. It supports aggregate queries as well, like top 10 over specific fields or count or sum of certain fields etc. It also supports faceting results by all values of certain field, like count the number of log lines containing specific field by hour. Lucene querying is very powerful and its index format is designed to support these queries.
 
+
+Lucene index is optimized for querying. It separates the core index and raw documents, hence for resolving the documents for a given query, we don't need to load lot of data. The index allows efficient retrieval for all kinds of queries where parquet would need full scans for certain queries. 
+
+The key difference is, although parquet stores data in columns, it's retrieval is still like a row. This implies that all columns are iterated together to output a single row. To achieve this, the smallest unit of retrieval is a subset of columns from a row group. 
+
+But in Lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, Lucene needs an id for the row (called docid). Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
+
+The on disk serialization of the index is [optimized](https://github.com/quickwit-inc/tantivy/blob/main/ARCHITECTURE.md#general-information-about-these-data-structures) such that reading doesn't need to be deserialized in another format for search. This implies low memory usage (only the memory required for file buffer cache)
+
+
 ## Parquet
 Parquet takes a different approach where it is not explicitly designed to power any specific type of system. It's a generic storage format to store values by column. It's strength lies in support for complicated document schemas and still storing them extremely efficiently. Columnar storage is very efficient for storage (can compress much better compared to row oriented storage) and is very efficient in full scans of the data when only specific columns need to be retrieved. But it's tricky to store nested object structures in columnar format. Parquet solves this problem where it's able to store objects have fields that are lists of other objects. It organizes the data into row groups, and each row group, columns are stored together. For each such group, there's metadata that describes the data blob like column statistics, size etc. It allows storing custom metadata for these groups. This enables other systems to optimize their data access. For example, if data is sorted by columns, the scanning code can skip entire row groups and only read the specific row groups that has data range that intersect with the range of interest. Similarly, if a table with large number of columns doesn't impact queries if only a subset is being retrieved. Apart from this, parquet is not optimized for any specific retrieval pattern.
 
-## Index comparison
+Parquet has a compact representation for the data statistics which is independent of the data size. It stores per row group statistics for each column. For structured data, like strings, numbers, timestamps etc, this allows for easy filtering if the columns are sorted properly. For example, consider set of columns like timestamp, a category of operation, a keyword, if columns are sorted in this order, queries that specify filters in all these 3 columns will be able to quickly narrow down a row group to be read. For example, if only a keyword column is specified, it will probably require a scan of all row groups.
 
+This means, it's very easy to support a system that manages a large number of indices since almost no data needs to be loaded to allow query over an index. But the indices are effective for only a narrow set of queries, the column sort order must be chosen carefully that optimizes a large fraction of queries. Others will need full scan which is still better than row oriented storage because of efficient storage and retrieval.
+
+Also, column statistics don't help with full text search. For example, we can't match rows where a multi line field contains a specific word. This is limited to primitive types only.
+
+## Index comparison
 ### Size
 [SSD, 4 core, 32G]
 
@@ -64,24 +79,6 @@ Parquet takes a different approach where it is not explicitly designed to power 
 
 Here's a brief comparison between parquet and lucene index creation. Parquet is fast compared to lucene since it doesn't have to manage complex data structures, their serialization etc. Also, it's very small (even smaller than gzipped input!) due to more efficient compression when data is stored in columnar fashion. Lucene has still very good indexing speed considering the amount of work it has to do. Of 1.5GB, the actual raw documents storage takes 1 GB. 500 MB is for index structures that allow quick lookup for arbitrary queries. Raw documents are stored compressed, but they are designed for random lookup of specific document, hence the compression is done for smaller blocks which is inefficient.
 
-### Querying
-
-#### Parquet
-Parquet has a compact representation for the data statistics which is independent of the data size. It stores per row group statistics for each column. For structured data, like strings, numbers, timestamps etc, this allows for easy filtering if the columns are sorted properly. For example, consider set of columns like timestamp, a category of operation, a keyword, if columns are sorted in this order, queries that specify filters in all these 3 columns will be able to quickly narrow down a row group to be read. For example, if only a keyword column is specified, it will probably require a scan of all row groups.
-
-This means, it's very easy to support a system that manages a large number of indices since almost no data needs to be loaded to allow query over an index. But the indices are effective for only a narrow set of queries, the column sort order must be chosen carefully that optimizes a large fraction of queries. Others will need full scan which is still better than row oriented storage because of efficient storage and retrieval.
-
-Also, column statistics don't help with full text search. For example, we can't match rows where a multi line field contains a specific word. This is limited to primitive types only.
-
-#### Lucene
-
-Lucene index is optimized for querying. It separates the core index and raw documents, hence for resolving the documents for a given query, we don't need to load lot of data. The index allows efficient retrieval for all kinds of queries where parquet would need full scans for certain queries. 
-
-The key difference is, although parquet stores data in columns, it's retrieval is still like a row. This implies that all columns are iterated together to output a single row. To achieve this, the smallest unit of retrieval is a subset of columns from a row group. 
-
-But in Lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, Lucene needs an id for the row (called docid). Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
-
-The on disk serialization of the index is [optimized](https://github.com/quickwit-inc/tantivy/blob/main/ARCHITECTURE.md#general-information-about-these-data-structures) such that reading doesn't need to be deserialized in another format for search. This implies low memory usage (only the memory required for file buffer cache)
 
 ## Index organization
 
