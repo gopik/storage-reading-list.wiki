@@ -112,3 +112,4 @@ We explored log search as a sub problem of generic text search and considered ho
 * [Parque integration with other formats](https://dzone.com/articles/understanding-how-parquet)
 * [Full text indexing library - rust](https://github.com/quickwit-inc/tantivy)
 * [Understanding parquet nested fields](https://blog.twitter.com/engineering/en_us/a/2013/dremel-made-simple-with-parquet)
+* [Full text indexing library - golang](https://github.com/blevesearch/bleve)
