@@ -10,11 +10,9 @@ Once we have the logs available, it is now possible to find the information need
 # Logs storage
 
 Ideally we would index these either in a database or a search engine. But logs search use case is different from either of these solutions. Database is
-used for transactional operations where we make updates and make point queries. Usually transactional databases don't scale to analytic work loads. Search engine (and analytics databases) is used for complex queries where updates are not frequent.
+used for transactional operations where we make updates and make point queries. Writes in these dbs are expensive since each write will update multiple indices which will be used to retrieve data. Other dbs are optimized for writes where data is ingested in bulk and indexed in batches which makes writes cheaper.
 
-Logs workload is append only, so databases are not suitable. Full text indices (ELK) or analytics db (bigquery) are more suitable for logs search. Their differences are mostly due to how they index the data.
-
-Analytics databases use columnar data store like parquet that is more suitable for structured data. The schema is similar to what we would put in a transactional database, but it's optimized for analysis across rows, typically scanning a large portion of data.
+For example full text search engines are optimized for data that is written once but queried frequently. Analytics databases are optimized for full scans, they don't need full indexing. But they are stored in columnar format which makes them extremely space efficient. Both these need that data be ingested in batches for maximum efficiency.
 
 One way logs usage is different from analytics db or a search engine is, read to write ratio is extremely small. Logs are written once, but used rarely. Probably while debugging and even in that case a tiny fraction of data is really ever looked at. But in case of analytics db, although fewer clients use them, there are large queries which routinely scan the whole data. Similarly for search engines typically have a large number of clients performing searches which read a large number of documents. In both cases read to write ratio is much higher than in debug logs scenario.
 
@@ -24,7 +22,7 @@ Given the skewed read/write ratio, we need to ensure that cost of the writes are
 Unfortunately this is not possible, indexing when done as a batch operation can be done only after enough data has been collected. If done as an interactive operation, requires a service that mutates the index based on new writes.
 
 # Understanding log document structure
-We'll consider each log statement as a new document being created. These documents are then appended to some store. The key property of this document is the log message. But there are many auxiliary fields that are very useful, like the timestamp, current service, file name, line number, certain environment variables etc. Typically log store is an ever increasing document collection. So these additional fields help narrow down the documents where we should search.
+We'll consider each log statement as a new document being created. These documents are then appended to some store. The key property of this document is the log message. But there are many auxiliary fields that are very useful, like the timestamp, current service, file name, line number, certain environment variables etc. Typically log store is an ever increasing document collection. So these additional fields help narrow down the documents where we should search. We'll assume that there are 2 required fields of each document, timestamp and a "message" field that contains arbitrary text. There can be any number of other fields which will contain primitive data (like a string, number etc).
 
 # Indexing
 Log store access has bias towards recent documents. Hence we can limit the storage to some recent past. Even with this log storage keeps increasing since the scale of the service might increase, new services come in etc. To control this, this store is typically sharded by various parameters and each shard is indexed independently. Say, if we allow a lag of X minutes, data is appended to a temporary location and every X minutes (or if enough log data is generated sooner), this data is converted to an index and written to log store. This keeps the index size limited although there may be many of them.
@@ -81,7 +79,7 @@ Lucene index is optimized for querying. It separates the core index and raw docu
 
 The key difference is, although parquet stores data in columns, it's retrieval is still like a row. This implies that all columns are iterated together to output a single row. To achieve this, the smallest unit of retrieval is a subset of columns from a row group. 
 
-But in lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, lucene needs an id for the row. Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
+But in Lucene, all columns (or fields) are stored independently. They can be retrieved independent of each other. To generate a row from these columns, Lucene needs an id for the row (called docid). Once all columns have been retrieved based on whatever query needs, the rows are union or intersection of the docids. Then a separate step loads the relevant docs from a different store.
 
 The on disk serialization of the index is [optimized](https://github.com/quickwit-inc/tantivy/blob/main/ARCHITECTURE.md#general-information-about-these-data-structures) such that reading doesn't need to be deserialized in another format for search. This implies low memory usage (only the memory required for file buffer cache)
 
