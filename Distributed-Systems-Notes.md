@@ -12,4 +12,22 @@ A distributed system is
 
 Node - software or service running on a computer
 
+# Philosophies
+## Cloud computing
+Lots of computers, highly likely some computer might have failed.
+Expect failures and work around it. So we keep operating in the event of failure
+
+## High Performance computing
+failure less likely, so restart computation potentially from a checkpoint
+
+# Failures
+
+Consider simple scenario of 2 machines exchanging messages -
+* Packet drops at network
+* Request is really slow to reach [either slow on network or on either machines]
+* M2 crashes
+* M2 is slow to respond
+* Response slow on network
+* Response got lost
+* Corrupt transmission
 
