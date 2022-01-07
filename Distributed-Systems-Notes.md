@@ -29,5 +29,8 @@ Consider simple scenario of 2 machines exchanging messages -
 * M2 is slow to respond
 * Response slow on network
 * Response got lost
-* Corrupt transmission
+* Corrupt transmission (Byzantine faults, like M2 is rogue, or someone else on the network corrupts or delays or introduces some other malicious behavior)
+
+**If you send a request to another node and don't receive a response, it is impossible for you to know for sure why.**
+
 
