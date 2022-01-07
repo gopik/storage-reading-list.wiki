@@ -33,4 +33,7 @@ Consider simple scenario of 2 machines exchanging messages -
 
 **If you send a request to another node and don't receive a response, it is impossible for you to know for sure why.**
 
+**How do real systems deal with it**
+1. With timeouts - Need to know a good value for timeout, so not a perfect solution
+2. 
 
