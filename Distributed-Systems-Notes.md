@@ -34,6 +34,15 @@ Consider simple scenario of 2 machines exchanging messages -
 **If you send a request to another node and don't receive a response, it is impossible for you to know for sure why.**
 
 **How do real systems deal with it**
-1. With timeouts - Need to know a good value for timeout, so not a perfect solution
-2. 
+With timeouts - Need to know a good value for timeout, so not a perfect solution
+
+If we knew the network latency max between 2 nodes and processing time by a node, we can use this as an estimate for timeout. But we don't know any of this, so we need to guess.
+
+Palvaro's definition: **Partial failures + unbounded latencies**
+
+### Why build distributed systems when so difficult
+* Higher performance with multiple computers
+* More data than can fit on single computer
+* Reliability (more copies of data)
+* Throughput
 
