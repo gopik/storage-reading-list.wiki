@@ -58,8 +58,17 @@ Time is used in following ways -
 1. Mark a point in time.
 2. Define an interval of time or duration.
 
-Computers have 2 types of clocks
+Computers have 2 types of (physical) clocks
 * Time of day clocks
-** Can be synchronized between computers using NTP
+  * Can be synchronized between computers using NTP.
+  * Can jump forwards or backwards.
+  * Can't be used to measure durations
 * Monotonic clocks
+  * Only goes forwards
+  * Good for measuring durations but not good for specific point in time. It's time is only meaningful on the specific computer
+
+### Logical clock
+order of events.
+
+  
 
