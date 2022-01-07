@@ -46,3 +46,20 @@ Palvaro's definition: **Partial failures + unbounded latencies**
 * Reliability (more copies of data)
 * Throughput
 
+# Chapter 2
+* Times and clocks
+* Lamport diagrams
+* Network models
+* Causality and happens-before
+* State and events
+
+## Clocks
+Time is used in following ways -
+1. Mark a point in time.
+2. Define an interval of time or duration.
+
+Computers have 2 types of clocks
+* Time of day clocks
+** Can be synchronized between computers using NTP
+* Monotonic clocks
+
