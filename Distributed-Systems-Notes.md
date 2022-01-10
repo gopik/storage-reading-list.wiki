@@ -86,3 +86,5 @@ There exists some N where N is units of time such that no message takes longer t
 
 ### Asynchronous Network
 There exists no N where N is units of time such that no message takes longer than N to be delivered.
+
+* Partially synchronous :- There exists some N such that no message takes longer than N but we don't know the value of N beforehand.
