@@ -70,5 +70,19 @@ Computers have 2 types of (physical) clocks
 ### Logical clock
 order of events.
 
-  
+A -> B "A happened before B"
+This implies A could have caused B and B couldn't have caused A.
 
+This can be used in the system design to prevent users noticing B before A is noticed.
+
+### Lamport diagrams
+* If A and B are events in same process, then A -> B if time(A) < time(B)
+* mesage send response
+* Transitivity
+
+## Network Model
+### Synchronous Network
+There exists some N where N is units of time such that no message takes longer than N to be delivered.
+
+### Asynchronous Network
+There exists no N where N is units of time such that no message takes longer than N to be delivered.
