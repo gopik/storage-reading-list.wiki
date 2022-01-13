@@ -88,3 +88,9 @@ There exists some N where N is units of time such that no message takes longer t
 There exists no N where N is units of time such that no message takes longer than N to be delivered.
 
 * Partially synchronous :- There exists some N such that no message takes longer than N but we don't know the value of N beforehand.
+
+# Chapter 3 - partial order,  logical/lamport/vector clocks
+**Partial Order Set** A set with a binary relation <= such that the relation is
+* reflexive - for all elements a of set, a <= a
+* antisymmetric - for all elements a, b of set, if a <= b and b <= a then a = b
+* transitive - for all elements a, b, c of set, if a <= b and b <= c then a <= c
