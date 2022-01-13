@@ -22,7 +22,8 @@ Responsibilities of application using chord:  authentication, caching, replicati
 ### Consistent Hashing
 An m-bit ring a set of points identified by m-bit numbers (0 to 2^(m - 1)). Identifiers are mapped on to the points by taking SHA-1 of the id with modulo (2^m). Nodes are mapped onto the circle by hashing ip address of the node and keys are mapped onto the circle by hashing the key. A key is mapped to a node that hashes to same point as key or follows it clockwise in the circle.
 
-
+### Routing
+Each node n maintains a table of size m. Each entry in the table has a reference to the node that is responsible for key `(n + 2^i)` for `0 <= i < m`. Each consecutive pair in this table span `2^i` range of the circle. To route a key, a node finds the smaller pair whose range contains key. Then the node consults the smaller id in this pair for the correct node. Since each successive consultation would map this key to smaller and smaller ranges, eventually it'll find the correct node. This is guaranteed to be done in m steps, but if nodes are distributed uniformly in the circle, it'll finish in `log(n)` steps.
 
 
 ## Atomicity
