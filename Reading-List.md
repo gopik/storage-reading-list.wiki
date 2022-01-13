@@ -1,4 +1,30 @@
 # Papers List
+## Distributed Hash Table
+
+[Chord: A Scalable Peer-to-peer Lookup Service for Internet Applications](https://pdos.csail.mit.edu/papers/chord:sigcomm01/chord_sigcomm.pdf)
+
+Solves problem of mapping a key to a node. Can be used has key-value lookup service if the node mapped by a key is made responsible for storing the value for the key locally.
+
+If N nodes in the system, each node needs O(logN) for routing and can reach the correct node for the key in O(logN) hops. Chord provides following functionality -
+
+
+```java
+interface Chord {
+    IPAddress lookup(String key);
+}
+interface KeySpaceChangeEvent {
+    // whenever node leaves or joins the system
+}
+```
+
+Responsibilities of application using chord:  authentication, caching, replication, and user-friendly naming of data
+
+### Consistent Hashing
+An m-bit ring a set of points identified by m-bit numbers (0 to 2^(m - 1)). Identifiers are mapped on to the points by taking SHA-1 of the id with modulo (2^m). Nodes are mapped onto the circle by hashing ip address of the node and keys are mapped onto the circle by hashing the key. A key is mapped to a node that hashes to same point as key or follows it clockwise in the circle.
+
+
+
+
 ## Atomicity
 A detailed introduction to what atomicity means. Covers A and I of ACID.
 
