@@ -25,6 +25,13 @@ An m-bit ring a set of points identified by m-bit numbers (0 to 2^(m - 1)). Iden
 ### Routing
 Each node n maintains a table of size m. Each entry in the table has a reference to the node that is responsible for key `(n + 2^i)` for `0 <= i < m`. Each consecutive pair in this table span `2^i` range of the circle. To route a key, a node finds the smaller pair whose range contains key. Then the node consults the smaller id in this pair for the correct node. Since each successive consultation would map this key to smaller and smaller ranges, eventually it'll find the correct node. This is guaranteed to be done in m steps, but if nodes are distributed uniformly in the circle, it'll finish in `log(n)` steps.
 
+### Node join
+Invariants to maintain for corretness -
+* Each node knows it's successor
+* Each key k is managed by node successor(k)
+
+For performance, the finger table should also be correct
+
 
 ## Atomicity
 A detailed introduction to what atomicity means. Covers A and I of ACID.
