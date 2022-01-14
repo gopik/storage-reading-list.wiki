@@ -94,3 +94,8 @@ There exists no N where N is units of time such that no message takes longer tha
 * reflexive - for all elements a of set, a <= a
 * antisymmetric - for all elements a, b of set, if a <= b and b <= a then a = b
 * transitive - for all elements a, b, c of set, if a <= b and b <= c then a <= c
+
+Example of POSET - all subsets of a set and a subset relation.
+Events with Happens before relation is a partial order set but it doesn't have a reflexive relation.
+
+In poset, there could be set members that are not related to each other. In contrast, total ordered set is a poset where every pair of members is related.
