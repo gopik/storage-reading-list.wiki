@@ -79,6 +79,7 @@ Also, column statistics don't help with full text search. For example, we can't 
 
 Here's a brief comparison between parquet and lucene index creation. Parquet is fast compared to lucene since it doesn't have to manage complex data structures, their serialization etc. Also, it's very small (even smaller than gzipped input!) due to more efficient compression when data is stored in columnar fashion. Lucene has still very good indexing speed considering the amount of work it has to do. Of 1.5GB, the actual raw documents storage takes 1 GB. 500 MB is for index structures that allow quick lookup for arbitrary queries. Raw documents are stored compressed, but they are designed for random lookup of specific document, hence the compression is done for smaller blocks which is inefficient.
 
+Both parquet and lucene store data in columnar format. One key difference between lucene and parquet formats are, how they merge the columns of a row together. In case of lucene, each row is identified by a unique id (docid). Each column has row ids sorted by the column value. Hence, search first collects docids for each filtered column and then finds the intersection. In case of parquet, there's no unique rowid. All columns although stored independently, are stored in the row order. Hence it's important to identify the key columns that we want to be sorted  for the given row order.
 
 ## Index organization
 
