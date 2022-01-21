@@ -101,7 +101,7 @@ Events with Happens before relation is a partial order set but it doesn't have a
 In poset, there could be set members that are not related to each other. In contrast, total ordered set is a poset where every pair of members is related.
 
 ## Logical clocks
-**Lamport Clock** - If A -> B, then LC(A) < LC(B). Lamport clocks are consistent with causality.
+**Lamport Clock** - If A -> B, then LC(A) < LC(B). Lamport clocks are consistent with causality. But LC(A) < LC(B) doesn't imply A -> B.
 
 LC Algorithm
 
@@ -109,3 +109,12 @@ LC Algorithm
 2. On every event, process increments the counter.
 3. Process sends the counter along with the message.
 4. On receiving a message, process sets its local counter to [1 + max(local counter, remote counter from message)].
+
+### Vector clocks
+**Vector Clock** - VC(A) < VC(B) if and only if A -> B. This means vector clocks are consistent with causality and characterizes causality.
+
+Vector Clock Algorithm
+1. Every process maintains a vector of integers initialized to 0. Length of the vector is same as the number of processes. Every process has one entry in this vector.
+2. On each event, each process increments it's position in the vector clock.
+3. On send, process increments it's position and sends the vector as part of the message.
+4. On receive, process updates it's vector clock for each entry slot to max of it's value and value from the message. Then increment it's entry for receive event.
