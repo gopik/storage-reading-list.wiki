@@ -99,3 +99,13 @@ Example of POSET - all subsets of a set and a subset relation.
 Events with Happens before relation is a partial order set but it doesn't have a reflexive relation.
 
 In poset, there could be set members that are not related to each other. In contrast, total ordered set is a poset where every pair of members is related.
+
+## Logical clocks
+**Lamport Clock** - If A -> B, then LC(A) < LC(B). Lamport clocks are consistent with causality.
+
+LC Algorithm
+
+1. Every process maintains a counter initialized to 0.
+2. On every event, process increments the counter.
+3. Process sends the counter along with the message.
+4. On receiving a message, process sets its local counter to [1 + max(local counter, remote counter from message)].
